@@ -1,6 +1,6 @@
 # Memilih Uji yang Tepat
 
-### Pertanyaan Kunci
+## Pertanyaan Kunci
 
 Tentukan jenis uji berdasarkan jumlah kelompok, hubungan antar data, dan pengetahuan tentang simpangan baku populasi.
 
@@ -10,7 +10,7 @@ Tentukan jenis uji berdasarkan jumlah kelompok, hubungan antar data, dan pengeta
 | Jika dua kelompok, apakah datanya berpasangan? | Subjek sama diukur dua kali = berpasangan; subjek berbeda = independen |
 | Apakah simpangan baku populasi (σ) diketahui? | Diketahui = uji z; tidak diketahui = uji t |
 
-### Tabel Ringkas Pemilihan Uji
+## Tabel Ringkas Pemilihan Uji
 
 | Desain | σ diketahui | σ tidak diketahui | Fungsi R |
 |:--|:--|:--|:--|

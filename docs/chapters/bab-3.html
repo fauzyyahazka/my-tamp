@@ -8,7 +8,7 @@
 
 <meta name="description" content="Deskripsi singkat tentang buku">
 
-<title>3&nbsp; Memilih Uji yang Tepat – Quarto Template</title>
+<title>3&nbsp; Memilih Uji yang Tepat – buku statistika</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -72,7 +72,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../references/referensi.html" rel="next">
+<link href="../chapters/bab-4.html" rel="next">
 <link href="../chapters/bab-2.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -143,7 +143,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Situs web">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../">Quarto Template</a> 
+      <a href="../">buku statistika</a> 
         <div class="sidebar-tools-main tools-wide">
     <a href="../Quarto-Template.pdf" title="Pratinjau PDF" class="quarto-navigation-tool px-1" aria-label="Pratinjau PDF"><i class="bi bi-file-pdf"></i></a>
     <a href="../epub-reader.html" title="Pratinjau EPUB" class="quarto-navigation-tool px-1" aria-label="Pratinjau EPUB"><i class="bi bi-journal"></i></a>
@@ -184,6 +184,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../chapters/bab-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Uji F dan One-Way ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../references/referensi.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Referensi</span></a>
   </div>
@@ -198,39 +204,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Daftar Isi</h2>
    
   <ul>
-  <li><a href="#pertanyaan-kunci" id="toc-pertanyaan-kunci" class="nav-link active" data-scroll-target="#pertanyaan-kunci"><span class="header-section-number">3.0.1</span> Pertanyaan Kunci</a></li>
-  <li><a href="#tabel-ringkas-pemilihan-uji" id="toc-tabel-ringkas-pemilihan-uji" class="nav-link" data-scroll-target="#tabel-ringkas-pemilihan-uji"><span class="header-section-number">3.0.2</span> Tabel Ringkas Pemilihan Uji</a></li>
-  <li><a href="#uji-z" id="toc-uji-z" class="nav-link" data-scroll-target="#uji-z"><span class="header-section-number">3.1</span> Uji z</a>
+  <li><a href="#pertanyaan-kunci" id="toc-pertanyaan-kunci" class="nav-link active" data-scroll-target="#pertanyaan-kunci"><span class="header-section-number">3.1</span> Pertanyaan Kunci</a></li>
+  <li><a href="#tabel-ringkas-pemilihan-uji" id="toc-tabel-ringkas-pemilihan-uji" class="nav-link" data-scroll-target="#tabel-ringkas-pemilihan-uji"><span class="header-section-number">3.2</span> Tabel Ringkas Pemilihan Uji</a></li>
+  <li><a href="#uji-z" id="toc-uji-z" class="nav-link" data-scroll-target="#uji-z"><span class="header-section-number">3.3</span> Uji z</a>
   <ul class="collapse">
-  <li><a href="#uji-z-satu-sampel" id="toc-uji-z-satu-sampel" class="nav-link" data-scroll-target="#uji-z-satu-sampel"><span class="header-section-number">3.1.1</span> Uji z Satu Sampel</a></li>
-  <li><a href="#uji-z-dua-sampel" id="toc-uji-z-dua-sampel" class="nav-link" data-scroll-target="#uji-z-dua-sampel"><span class="header-section-number">3.1.2</span> Uji z Dua Sampel</a></li>
+  <li><a href="#uji-z-satu-sampel" id="toc-uji-z-satu-sampel" class="nav-link" data-scroll-target="#uji-z-satu-sampel"><span class="header-section-number">3.3.1</span> Uji z Satu Sampel</a></li>
+  <li><a href="#uji-z-dua-sampel" id="toc-uji-z-dua-sampel" class="nav-link" data-scroll-target="#uji-z-dua-sampel"><span class="header-section-number">3.3.2</span> Uji z Dua Sampel</a></li>
   </ul></li>
-  <li><a href="#distribusi-t-dan-asumsinya" id="toc-distribusi-t-dan-asumsinya" class="nav-link" data-scroll-target="#distribusi-t-dan-asumsinya"><span class="header-section-number">3.2</span> Distribusi t dan Asumsinya</a>
+  <li><a href="#distribusi-t-dan-asumsinya" id="toc-distribusi-t-dan-asumsinya" class="nav-link" data-scroll-target="#distribusi-t-dan-asumsinya"><span class="header-section-number">3.4</span> Distribusi t dan Asumsinya</a>
   <ul class="collapse">
-  <li><a href="#perbandingan-nilai-kritis-distribusi-t" id="toc-perbandingan-nilai-kritis-distribusi-t" class="nav-link" data-scroll-target="#perbandingan-nilai-kritis-distribusi-t"><span class="header-section-number">3.2.1</span> Perbandingan Nilai Kritis Distribusi t</a></li>
-  <li><a href="#asumsi-uji-t" id="toc-asumsi-uji-t" class="nav-link" data-scroll-target="#asumsi-uji-t"><span class="header-section-number">3.2.2</span> Asumsi Uji t</a></li>
-  <li><a href="#qq-plot-memeriksa-normalitas" id="toc-qq-plot-memeriksa-normalitas" class="nav-link" data-scroll-target="#qq-plot-memeriksa-normalitas"><span class="header-section-number">3.2.3</span> QQ-Plot: Memeriksa Normalitas</a></li>
+  <li><a href="#perbandingan-nilai-kritis-distribusi-t" id="toc-perbandingan-nilai-kritis-distribusi-t" class="nav-link" data-scroll-target="#perbandingan-nilai-kritis-distribusi-t"><span class="header-section-number">3.4.1</span> Perbandingan Nilai Kritis Distribusi t</a></li>
+  <li><a href="#asumsi-uji-t" id="toc-asumsi-uji-t" class="nav-link" data-scroll-target="#asumsi-uji-t"><span class="header-section-number">3.4.2</span> Asumsi Uji t</a></li>
+  <li><a href="#qq-plot-memeriksa-normalitas" id="toc-qq-plot-memeriksa-normalitas" class="nav-link" data-scroll-target="#qq-plot-memeriksa-normalitas"><span class="header-section-number">3.4.3</span> QQ-Plot: Memeriksa Normalitas</a></li>
   </ul></li>
-  <li><a href="#uji-t-satu-sampel" id="toc-uji-t-satu-sampel" class="nav-link" data-scroll-target="#uji-t-satu-sampel"><span class="header-section-number">3.3</span> Uji t Satu Sampel</a>
+  <li><a href="#uji-t-satu-sampel" id="toc-uji-t-satu-sampel" class="nav-link" data-scroll-target="#uji-t-satu-sampel"><span class="header-section-number">3.5</span> Uji t Satu Sampel</a>
   <ul class="collapse">
-  <li><a href="#pemeriksaan-data-dan-normalitas" id="toc-pemeriksaan-data-dan-normalitas" class="nav-link" data-scroll-target="#pemeriksaan-data-dan-normalitas"><span class="header-section-number">3.3.1</span> Pemeriksaan Data dan Normalitas</a></li>
-  <li><a href="#perhitungan-manual-dan-uji-t" id="toc-perhitungan-manual-dan-uji-t" class="nav-link" data-scroll-target="#perhitungan-manual-dan-uji-t"><span class="header-section-number">3.3.2</span> Perhitungan Manual dan Uji t</a></li>
+  <li><a href="#pemeriksaan-data-dan-normalitas" id="toc-pemeriksaan-data-dan-normalitas" class="nav-link" data-scroll-target="#pemeriksaan-data-dan-normalitas"><span class="header-section-number">3.5.1</span> Pemeriksaan Data dan Normalitas</a></li>
+  <li><a href="#perhitungan-manual-dan-uji-t" id="toc-perhitungan-manual-dan-uji-t" class="nav-link" data-scroll-target="#perhitungan-manual-dan-uji-t"><span class="header-section-number">3.5.2</span> Perhitungan Manual dan Uji t</a></li>
   </ul></li>
-  <li><a href="#uji-t-dua-sampel-independen" id="toc-uji-t-dua-sampel-independen" class="nav-link" data-scroll-target="#uji-t-dua-sampel-independen"><span class="header-section-number">3.4</span> Uji t Dua Sampel Independen</a>
+  <li><a href="#uji-t-dua-sampel-independen" id="toc-uji-t-dua-sampel-independen" class="nav-link" data-scroll-target="#uji-t-dua-sampel-independen"><span class="header-section-number">3.6</span> Uji t Dua Sampel Independen</a>
   <ul class="collapse">
-  <li><a href="#pooled-dan-welch" id="toc-pooled-dan-welch" class="nav-link" data-scroll-target="#pooled-dan-welch"><span class="header-section-number">3.4.1</span> Pooled dan Welch</a></li>
-  <li><a href="#contoh-uji-ab-waktu-checkout" id="toc-contoh-uji-ab-waktu-checkout" class="nav-link" data-scroll-target="#contoh-uji-ab-waktu-checkout"><span class="header-section-number">3.4.2</span> Contoh Uji A/B Waktu Checkout</a></li>
-  <li><a href="#simulasi-mengapa-welch-lebih-aman" id="toc-simulasi-mengapa-welch-lebih-aman" class="nav-link" data-scroll-target="#simulasi-mengapa-welch-lebih-aman"><span class="header-section-number">3.4.3</span> Simulasi Mengapa Welch Lebih Aman</a></li>
+  <li><a href="#pooled-dan-welch" id="toc-pooled-dan-welch" class="nav-link" data-scroll-target="#pooled-dan-welch"><span class="header-section-number">3.6.1</span> Pooled dan Welch</a></li>
+  <li><a href="#contoh-uji-ab-waktu-checkout" id="toc-contoh-uji-ab-waktu-checkout" class="nav-link" data-scroll-target="#contoh-uji-ab-waktu-checkout"><span class="header-section-number">3.6.2</span> Contoh Uji A/B Waktu Checkout</a></li>
+  <li><a href="#simulasi-mengapa-welch-lebih-aman" id="toc-simulasi-mengapa-welch-lebih-aman" class="nav-link" data-scroll-target="#simulasi-mengapa-welch-lebih-aman"><span class="header-section-number">3.6.3</span> Simulasi Mengapa Welch Lebih Aman</a></li>
   </ul></li>
-  <li><a href="#uji-t-berpasangan" id="toc-uji-t-berpasangan" class="nav-link" data-scroll-target="#uji-t-berpasangan"><span class="header-section-number">3.5</span> Uji t Berpasangan</a>
+  <li><a href="#uji-t-berpasangan" id="toc-uji-t-berpasangan" class="nav-link" data-scroll-target="#uji-t-berpasangan"><span class="header-section-number">3.7</span> Uji t Berpasangan</a>
   <ul class="collapse">
-  <li><a href="#contoh-skor-sebelum-dan-sesudah-pelatihan" id="toc-contoh-skor-sebelum-dan-sesudah-pelatihan" class="nav-link" data-scroll-target="#contoh-skor-sebelum-dan-sesudah-pelatihan"><span class="header-section-number">3.5.1</span> Contoh Skor Sebelum dan Sesudah Pelatihan</a></li>
-  <li><a href="#mengapa-pasangan-penting" id="toc-mengapa-pasangan-penting" class="nav-link" data-scroll-target="#mengapa-pasangan-penting"><span class="header-section-number">3.5.2</span> Mengapa Pasangan Penting?</a></li>
+  <li><a href="#contoh-skor-sebelum-dan-sesudah-pelatihan" id="toc-contoh-skor-sebelum-dan-sesudah-pelatihan" class="nav-link" data-scroll-target="#contoh-skor-sebelum-dan-sesudah-pelatihan"><span class="header-section-number">3.7.1</span> Contoh Skor Sebelum dan Sesudah Pelatihan</a></li>
+  <li><a href="#mengapa-pasangan-penting" id="toc-mengapa-pasangan-penting" class="nav-link" data-scroll-target="#mengapa-pasangan-penting"><span class="header-section-number">3.7.2</span> Mengapa Pasangan Penting?</a></li>
   </ul></li>
-  <li><a href="#menafsirkan-dan-melaporkan-hasil" id="toc-menafsirkan-dan-melaporkan-hasil" class="nav-link" data-scroll-target="#menafsirkan-dan-melaporkan-hasil"><span class="header-section-number">3.6</span> Menafsirkan dan Melaporkan Hasil</a>
+  <li><a href="#menafsirkan-dan-melaporkan-hasil" id="toc-menafsirkan-dan-melaporkan-hasil" class="nav-link" data-scroll-target="#menafsirkan-dan-melaporkan-hasil"><span class="header-section-number">3.8</span> Menafsirkan dan Melaporkan Hasil</a>
   <ul class="collapse">
-  <li><a href="#anatomi-output-t.test" id="toc-anatomi-output-t.test" class="nav-link" data-scroll-target="#anatomi-output-t.test"><span class="header-section-number">3.6.1</span> Anatomi Output t.test()</a></li>
-  <li><a href="#format-pelaporan" id="toc-format-pelaporan" class="nav-link" data-scroll-target="#format-pelaporan"><span class="header-section-number">3.6.2</span> Format Pelaporan</a></li>
+  <li><a href="#anatomi-output-t.test" id="toc-anatomi-output-t.test" class="nav-link" data-scroll-target="#anatomi-output-t.test"><span class="header-section-number">3.8.1</span> Anatomi Output t.test()</a></li>
+  <li><a href="#format-pelaporan" id="toc-format-pelaporan" class="nav-link" data-scroll-target="#format-pelaporan"><span class="header-section-number">3.8.2</span> Format Pelaporan</a></li>
   </ul></li>
   <li><a href="#studi-kasus-evaluasi-program-pelatihan-analitik" id="toc-studi-kasus-evaluasi-program-pelatihan-analitik" class="nav-link" data-scroll-target="#studi-kasus-evaluasi-program-pelatihan-analitik"><span class="header-section-number">4</span> 9 Studi Kasus: Evaluasi Program Pelatihan Analitik</a>
   <ul class="collapse">
@@ -275,8 +281,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="pertanyaan-kunci" class="level3" data-number="3.0.1">
-<h3 data-number="3.0.1" class="anchored" data-anchor-id="pertanyaan-kunci"><span class="header-section-number">3.0.1</span> Pertanyaan Kunci</h3>
+<section id="pertanyaan-kunci" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="pertanyaan-kunci"><span class="header-section-number">3.1</span> Pertanyaan Kunci</h2>
 <p>Tentukan jenis uji berdasarkan jumlah kelompok, hubungan antar data, dan pengetahuan tentang simpangan baku populasi.</p>
 <table class="caption-top table">
 <colgroup>
@@ -305,8 +311,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="tabel-ringkas-pemilihan-uji" class="level3" data-number="3.0.2">
-<h3 data-number="3.0.2" class="anchored" data-anchor-id="tabel-ringkas-pemilihan-uji"><span class="header-section-number">3.0.2</span> Tabel Ringkas Pemilihan Uji</h3>
+<section id="tabel-ringkas-pemilihan-uji" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="tabel-ringkas-pemilihan-uji"><span class="header-section-number">3.2</span> Tabel Ringkas Pemilihan Uji</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -345,10 +351,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p><strong>Catatan:</strong> Dalam praktik, uji t menjadi pilihan utama ketika σ populasi tidak diketahui. Uji z digunakan ketika σ diketahui atau ukuran sampel sangat besar.</p>
 </section>
-<section id="uji-z" class="level2" data-number="3.1">
-<h2 data-number="3.1" class="anchored" data-anchor-id="uji-z"><span class="header-section-number">3.1</span> Uji z</h2>
-<section id="uji-z-satu-sampel" class="level3" data-number="3.1.1">
-<h3 data-number="3.1.1" class="anchored" data-anchor-id="uji-z-satu-sampel"><span class="header-section-number">3.1.1</span> Uji z Satu Sampel</h3>
+<section id="uji-z" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="uji-z"><span class="header-section-number">3.3</span> Uji z</h2>
+<section id="uji-z-satu-sampel" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="uji-z-satu-sampel"><span class="header-section-number">3.3.1</span> Uji z Satu Sampel</h3>
 <p>Rumus: <code>z = (mean(x) - mu0) / (sigma / sqrt(n))</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>uji_z1 <span class="ot">&lt;-</span> <span class="cf">function</span>(x, mu0, sigma, <span class="at">arah =</span> <span class="fu">c</span>(<span class="st">"dua"</span>, <span class="st">"kanan"</span>, <span class="st">"kiri"</span>)) {</span>
@@ -371,8 +377,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="uji-z-dua-sampel" class="level3" data-number="3.1.2">
-<h3 data-number="3.1.2" class="anchored" data-anchor-id="uji-z-dua-sampel"><span class="header-section-number">3.1.2</span> Uji z Dua Sampel</h3>
+<section id="uji-z-dua-sampel" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="uji-z-dua-sampel"><span class="header-section-number">3.3.2</span> Uji z Dua Sampel</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>uji_z2 <span class="ot">&lt;-</span> <span class="cf">function</span>(x1, x2, <span class="at">sigma1 =</span> <span class="fu">sd</span>(x1), <span class="at">sigma2 =</span> <span class="fu">sd</span>(x2),</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">selisih0 =</span> <span class="dv">0</span>, <span class="at">conf =</span> <span class="fl">0.95</span>) {</span>
@@ -423,11 +429,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Interpretasi:</strong> Perhatikan p-value dan interval kepercayaan. Jika p-value &gt; 0,05, bukti belum cukup untuk menyatakan rata-rata kedua kota berbeda.</p>
 </section>
 </section>
-<section id="distribusi-t-dan-asumsinya" class="level2" data-number="3.2">
-<h2 data-number="3.2" class="anchored" data-anchor-id="distribusi-t-dan-asumsinya"><span class="header-section-number">3.2</span> Distribusi t dan Asumsinya</h2>
+<section id="distribusi-t-dan-asumsinya" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="distribusi-t-dan-asumsinya"><span class="header-section-number">3.4</span> Distribusi t dan Asumsinya</h2>
 <p>Distribusi t memiliki ekor lebih tebal daripada distribusi normal, terutama ketika derajat bebas kecil.</p>
-<section id="perbandingan-nilai-kritis-distribusi-t" class="level3" data-number="3.2.1">
-<h3 data-number="3.2.1" class="anchored" data-anchor-id="perbandingan-nilai-kritis-distribusi-t"><span class="header-section-number">3.2.1</span> Perbandingan Nilai Kritis Distribusi t</h3>
+<section id="perbandingan-nilai-kritis-distribusi-t" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="perbandingan-nilai-kritis-distribusi-t"><span class="header-section-number">3.4.1</span> Perbandingan Nilai Kritis Distribusi t</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>df_list <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>tabel_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
@@ -495,8 +501,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="asumsi-uji-t" class="level3" data-number="3.2.2">
-<h3 data-number="3.2.2" class="anchored" data-anchor-id="asumsi-uji-t"><span class="header-section-number">3.2.2</span> Asumsi Uji t</h3>
+<section id="asumsi-uji-t" class="level3" data-number="3.4.2">
+<h3 data-number="3.4.2" class="anchored" data-anchor-id="asumsi-uji-t"><span class="header-section-number">3.4.2</span> Asumsi Uji t</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -555,8 +561,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="qq-plot-memeriksa-normalitas" class="level3" data-number="3.2.3">
-<h3 data-number="3.2.3" class="anchored" data-anchor-id="qq-plot-memeriksa-normalitas"><span class="header-section-number">3.2.3</span> QQ-Plot: Memeriksa Normalitas</h3>
+<section id="qq-plot-memeriksa-normalitas" class="level3" data-number="3.4.3">
+<h3 data-number="3.4.3" class="anchored" data-anchor-id="qq-plot-memeriksa-normalitas"><span class="header-section-number">3.4.3</span> QQ-Plot: Memeriksa Normalitas</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">113</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>contoh_normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">50</span>, <span class="dv">10</span>)</span>
@@ -582,8 +588,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Titik yang mengikuti garis menunjukkan data mendekati normal. Pola melengkung dapat menunjukkan kemencengan, sedangkan titik yang jauh dari garis dapat menunjukkan outlier.</p>
 </section>
 </section>
-<section id="uji-t-satu-sampel" class="level2" data-number="3.3">
-<h2 data-number="3.3" class="anchored" data-anchor-id="uji-t-satu-sampel"><span class="header-section-number">3.3</span> Uji t Satu Sampel</h2>
+<section id="uji-t-satu-sampel" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="uji-t-satu-sampel"><span class="header-section-number">3.5</span> Uji t Satu Sampel</h2>
 <p>Contoh: target rata-rata waktu penyelesaian tiket adalah paling lama 24 jam. Apakah rata-rata waktu melebihi 24 jam?</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>tiket <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">22.5</span>, <span class="fl">27.1</span>, <span class="fl">25.8</span>, <span class="fl">19.4</span>, <span class="fl">30.2</span>, <span class="fl">26.7</span>, <span class="fl">24.9</span>, <span class="fl">21.3</span>, <span class="fl">28.4</span>,</span>
@@ -613,8 +619,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Hipotesis: H0: μ ≤ 24 jam; H1: μ &gt; 24 jam; α = 0,05.</p>
-<section id="pemeriksaan-data-dan-normalitas" class="level3" data-number="3.3.1">
-<h3 data-number="3.3.1" class="anchored" data-anchor-id="pemeriksaan-data-dan-normalitas"><span class="header-section-number">3.3.1</span> Pemeriksaan Data dan Normalitas</h3>
+<section id="pemeriksaan-data-dan-normalitas" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="pemeriksaan-data-dan-normalitas"><span class="header-section-number">3.5.1</span> Pemeriksaan Data dan Normalitas</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(tiket, <span class="at">breaks =</span> <span class="dv">6</span>, <span class="at">col =</span> <span class="st">"skyblue"</span>,</span>
@@ -631,8 +637,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Salin ke Papan Klip" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="perhitungan-manual-dan-uji-t" class="level3" data-number="3.3.2">
-<h3 data-number="3.3.2" class="anchored" data-anchor-id="perhitungan-manual-dan-uji-t"><span class="header-section-number">3.3.2</span> Perhitungan Manual dan Uji t</h3>
+<section id="perhitungan-manual-dan-uji-t" class="level3" data-number="3.5.2">
+<h3 data-number="3.5.2" class="anchored" data-anchor-id="perhitungan-manual-dan-uji-t"><span class="header-section-number">3.5.2</span> Perhitungan Manual dan Uji t</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>n_t <span class="ot">&lt;-</span> <span class="fu">length</span>(tiket)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>t_hit <span class="ot">&lt;-</span> (<span class="fu">mean</span>(tiket) <span class="sc">-</span> <span class="dv">24</span>) <span class="sc">/</span> (<span class="fu">sd</span>(tiket) <span class="sc">/</span> <span class="fu">sqrt</span>(n_t))</span>
@@ -677,11 +683,11 @@ attr(,"conf.level")
 <p><strong>Kesimpulan:</strong> Jika p-value &lt; 0,05, H0 ditolak. Berdasarkan data contoh, rata-rata waktu penyelesaian tiket secara signifikan melebihi target 24 jam.</p>
 </section>
 </section>
-<section id="uji-t-dua-sampel-independen" class="level2" data-number="3.4">
-<h2 data-number="3.4" class="anchored" data-anchor-id="uji-t-dua-sampel-independen"><span class="header-section-number">3.4</span> Uji t Dua Sampel Independen</h2>
+<section id="uji-t-dua-sampel-independen" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="uji-t-dua-sampel-independen"><span class="header-section-number">3.6</span> Uji t Dua Sampel Independen</h2>
 <p>Uji ini membandingkan rata-rata dua kelompok berbeda yang tidak berpasangan.</p>
-<section id="pooled-dan-welch" class="level3" data-number="3.4.1">
-<h3 data-number="3.4.1" class="anchored" data-anchor-id="pooled-dan-welch"><span class="header-section-number">3.4.1</span> Pooled dan Welch</h3>
+<section id="pooled-dan-welch" class="level3" data-number="3.6.1">
+<h3 data-number="3.6.1" class="anchored" data-anchor-id="pooled-dan-welch"><span class="header-section-number">3.6.1</span> Pooled dan Welch</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -719,8 +725,8 @@ attr(,"conf.level")
 </tbody>
 </table>
 </section>
-<section id="contoh-uji-ab-waktu-checkout" class="level3" data-number="3.4.2">
-<h3 data-number="3.4.2" class="anchored" data-anchor-id="contoh-uji-ab-waktu-checkout"><span class="header-section-number">3.4.2</span> Contoh Uji A/B Waktu Checkout</h3>
+<section id="contoh-uji-ab-waktu-checkout" class="level3" data-number="3.6.2">
+<h3 data-number="3.6.2" class="anchored" data-anchor-id="contoh-uji-ab-waktu-checkout"><span class="header-section-number">3.6.2</span> Contoh Uji A/B Waktu Checkout</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">114</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>desain_A <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">28</span>, <span class="at">mean =</span> <span class="dv">74</span>, <span class="at">sd =</span> <span class="dv">14</span>), <span class="dv">1</span>)</span>
@@ -881,8 +887,8 @@ mean of x mean of y
 <p><strong>Kesimpulan:</strong> Bandingkan p-value dengan 0,05. Pada data contoh, desain baru memiliki rata-rata waktu checkout lebih rendah daripada desain lama.</p>
 </section>
 </section>
-<section id="simulasi-mengapa-welch-lebih-aman" class="level3" data-number="3.4.3">
-<h3 data-number="3.4.3" class="anchored" data-anchor-id="simulasi-mengapa-welch-lebih-aman"><span class="header-section-number">3.4.3</span> Simulasi Mengapa Welch Lebih Aman</h3>
+<section id="simulasi-mengapa-welch-lebih-aman" class="level3" data-number="3.6.3">
+<h3 data-number="3.6.3" class="anchored" data-anchor-id="simulasi-mengapa-welch-lebih-aman"><span class="header-section-number">3.6.3</span> Simulasi Mengapa Welch Lebih Aman</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">115</span>)</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>sim_tipe1 <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, {</span>
@@ -937,11 +943,11 @@ mean of x mean of y
 </div>
 </section>
 </section>
-<section id="uji-t-berpasangan" class="level2" data-number="3.5">
-<h2 data-number="3.5" class="anchored" data-anchor-id="uji-t-berpasangan"><span class="header-section-number">3.5</span> Uji t Berpasangan</h2>
+<section id="uji-t-berpasangan" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="uji-t-berpasangan"><span class="header-section-number">3.7</span> Uji t Berpasangan</h2>
 <p>Uji berpasangan digunakan ketika dua pengukuran berasal dari subjek yang sama. Analisis dilakukan pada selisih setiap pasangan.</p>
-<section id="contoh-skor-sebelum-dan-sesudah-pelatihan" class="level3" data-number="3.5.1">
-<h3 data-number="3.5.1" class="anchored" data-anchor-id="contoh-skor-sebelum-dan-sesudah-pelatihan"><span class="header-section-number">3.5.1</span> Contoh Skor Sebelum dan Sesudah Pelatihan</h3>
+<section id="contoh-skor-sebelum-dan-sesudah-pelatihan" class="level3" data-number="3.7.1">
+<h3 data-number="3.7.1" class="anchored" data-anchor-id="contoh-skor-sebelum-dan-sesudah-pelatihan"><span class="header-section-number">3.7.1</span> Contoh Skor Sebelum dan Sesudah Pelatihan</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>pelatihan <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">karyawan =</span> <span class="fu">paste0</span>(<span class="st">"K"</span>, <span class="fu">sprintf</span>(<span class="st">"%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)),</span>
@@ -1102,8 +1108,8 @@ mean difference
 </div>
 </div>
 </section>
-<section id="mengapa-pasangan-penting" class="level3" data-number="3.5.2">
-<h3 data-number="3.5.2" class="anchored" data-anchor-id="mengapa-pasangan-penting"><span class="header-section-number">3.5.2</span> Mengapa Pasangan Penting?</h3>
+<section id="mengapa-pasangan-penting" class="level3" data-number="3.7.2">
+<h3 data-number="3.7.2" class="anchored" data-anchor-id="mengapa-pasangan-penting"><span class="header-section-number">3.7.2</span> Mengapa Pasangan Penting?</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>hasil_benar <span class="ot">&lt;-</span> <span class="fu">t.test</span>(pelatihan<span class="sc">$</span>sesudah, pelatihan<span class="sc">$</span>sebelum,</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">paired =</span> <span class="cn">TRUE</span>)</span>
@@ -1144,10 +1150,10 @@ mean difference
 <p>Data berpasangan mengurangi variasi antarindividu dan berfokus pada perubahan setiap orang. Jangan menggunakan uji berpasangan jika tidak ada hubungan alami antara observasi.</p>
 </section>
 </section>
-<section id="menafsirkan-dan-melaporkan-hasil" class="level2" data-number="3.6">
-<h2 data-number="3.6" class="anchored" data-anchor-id="menafsirkan-dan-melaporkan-hasil"><span class="header-section-number">3.6</span> Menafsirkan dan Melaporkan Hasil</h2>
-<section id="anatomi-output-t.test" class="level3" data-number="3.6.1">
-<h3 data-number="3.6.1" class="anchored" data-anchor-id="anatomi-output-t.test"><span class="header-section-number">3.6.1</span> Anatomi Output t.test()</h3>
+<section id="menafsirkan-dan-melaporkan-hasil" class="level2" data-number="3.8">
+<h2 data-number="3.8" class="anchored" data-anchor-id="menafsirkan-dan-melaporkan-hasil"><span class="header-section-number">3.8</span> Menafsirkan dan Melaporkan Hasil</h2>
+<section id="anatomi-output-t.test" class="level3" data-number="3.8.1">
+<h3 data-number="3.8.1" class="anchored" data-anchor-id="anatomi-output-t.test"><span class="header-section-number">3.8.1</span> Anatomi Output t.test()</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1206,8 +1212,8 @@ mean difference
 </div>
 </div>
 </section>
-<section id="format-pelaporan" class="level3" data-number="3.6.2">
-<h3 data-number="3.6.2" class="anchored" data-anchor-id="format-pelaporan"><span class="header-section-number">3.6.2</span> Format Pelaporan</h3>
+<section id="format-pelaporan" class="level3" data-number="3.8.2">
+<h3 data-number="3.8.2" class="anchored" data-anchor-id="format-pelaporan"><span class="header-section-number">3.8.2</span> Format Pelaporan</h3>
 <p>Contoh kalimat laporan:</p>
 <p>“Uji t Welch menunjukkan waktu checkout desain baru lebih cepat daripada desain lama. Hasil dilaporkan dengan nilai t, derajat bebas, p-value, selisih rata-rata, interval kepercayaan 95%, dan Cohen’s d.”</p>
 </section>
@@ -2494,8 +2500,8 @@ document.querySelectorAll('a[href^="http://"], a[href^="https://"]').forEach((li
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../references/referensi.html" class="pagination-link" aria-label="Referensi">
-        <span class="nav-page-text">Referensi</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../chapters/bab-4.html" class="pagination-link" aria-label="Uji F dan One-Way ANOVA">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Uji F dan One-Way ANOVA</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

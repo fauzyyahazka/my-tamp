@@ -254,16 +254,16 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Quarto Template},
+  pdftitle={buku statistika},
   pdfauthor={Fauzyyah Azka Haura.},
   pdflang={id},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Quarto Template}
+\title{buku statistika}
 \author{Fauzyyah Azka Haura.}
-\date{2026-12-06}
+\date{2026-12-12}
 \begin{document}
 \frontmatter
 \maketitle
@@ -3141,7 +3141,7 @@ pemahaman dengan merujuk pada:
 
 \chapter{Memilih Uji yang Tepat}\label{memilih-uji-yang-tepat}
 
-\subsection{Pertanyaan Kunci}\label{pertanyaan-kunci}
+\section{Pertanyaan Kunci}\label{pertanyaan-kunci}
 
 Tentukan jenis uji berdasarkan jumlah kelompok, hubungan antar data, dan
 pengetahuan tentang simpangan baku populasi.
@@ -3169,8 +3169,7 @@ diketahui = uji t \\
 \end{longtable}
 }
 
-\subsection{Tabel Ringkas Pemilihan
-Uji}\label{tabel-ringkas-pemilihan-uji}
+\section{Tabel Ringkas Pemilihan Uji}\label{tabel-ringkas-pemilihan-uji}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -4711,6 +4710,1952 @@ ANOVA.
   Dokumentasi R: \texttt{?t.test}, \texttt{?qt}, \texttt{?qqnorm},
   \texttt{?sleep}, dan \texttt{?ToothGrowth}.
 \end{itemize}
+
+\bookmarksetup{startatroot}
+
+\chapter{Uji F dan One-Way ANOVA}\label{uji-f-dan-one-way-anova}
+
+\section{Masalah Uji Berganda}\label{masalah-uji-berganda}
+
+Jika terdapat beberapa kelompok, melakukan uji t untuk setiap pasangan
+dapat meningkatkan peluang terjadinya kesalahan Tipe I (\emph{false
+positive}). Banyaknya pasangan uji untuk (k) kelompok dihitung dengan
+kombinasi:
+
+{[} \binom{k}{2} = \frac{k(k-1)}{2} {]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{k }\OtherTok{\textless{}{-}} \DecValTok{2}\SpecialCharTok{:}\DecValTok{8}
+
+\NormalTok{tabel\_uji }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{k\_kelompok =}\NormalTok{ k,}
+  \AttributeTok{banyak\_uji\_t =} \FunctionTok{choose}\NormalTok{(k, }\DecValTok{2}\NormalTok{),}
+  \AttributeTok{P\_minimal\_1\_false\_positive =} \FunctionTok{round}\NormalTok{(}\DecValTok{1} \SpecialCharTok{{-}} \FloatTok{0.95}\SpecialCharTok{\^{}}\FunctionTok{choose}\NormalTok{(k, }\DecValTok{2}\NormalTok{), }\DecValTok{3}\NormalTok{)}
+\NormalTok{)}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  tabel\_uji,}
+  \AttributeTok{caption =} \StringTok{"Jumlah uji t berpasangan dan peluang minimal satu kesalahan Tipe I"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}rrr@{}}
+\caption{Jumlah uji t berpasangan dan peluang minimal satu kesalahan
+Tipe I}\tabularnewline
+\toprule\noalign{}
+k\_kelompok & banyak\_uji\_t & P\_minimal\_1\_false\_positive \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+k\_kelompok & banyak\_uji\_t & P\_minimal\_1\_false\_positive \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 1 & 0.050 \\
+3 & 3 & 0.143 \\
+4 & 6 & 0.265 \\
+5 & 10 & 0.401 \\
+6 & 15 & 0.537 \\
+7 & 21 & 0.659 \\
+8 & 28 & 0.762 \\
+\end{longtable}
+
+\textbf{Interpretasi:} Semakin banyak kelompok yang dibandingkan,
+semakin banyak uji t yang harus dilakukan. Pada enam kelompok terdapat
+15 perbandingan dan peluang minimal satu \emph{false positive} sekitar
+0,537 atau 53,7\%. Hal ini menunjukkan bahwa penggunaan banyak uji t
+tanpa koreksi dapat meningkatkan risiko kesalahan Tipe I.
+
+\subsection{Simulasi Perbandingan Banyak Uji t dan
+ANOVA}\label{simulasi-perbandingan-banyak-uji-t-dan-anova}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{1201}\NormalTok{)}
+
+\NormalTok{hasil }\OtherTok{\textless{}{-}} \FunctionTok{replicate}\NormalTok{(}\DecValTok{3000}\NormalTok{, \{}
+\NormalTok{  y }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{60}\NormalTok{, }\DecValTok{50}\NormalTok{, }\DecValTok{10}\NormalTok{)}
+\NormalTok{  g }\OtherTok{\textless{}{-}} \FunctionTok{factor}\NormalTok{(}\FunctionTok{rep}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{6}\NormalTok{, }\AttributeTok{each =} \DecValTok{10}\NormalTok{))}
+
+\NormalTok{  p\_t }\OtherTok{\textless{}{-}} \FunctionTok{pairwise.t.test}\NormalTok{(}
+\NormalTok{    y, g,}
+    \AttributeTok{p.adjust.method =} \StringTok{"none"}
+\NormalTok{  )}\SpecialCharTok{$}\NormalTok{p.value}
+
+  \FunctionTok{c}\NormalTok{(}
+    \AttributeTok{Banyak\_uji\_t =} \FunctionTok{any}\NormalTok{(p\_t }\SpecialCharTok{\textless{}=} \FloatTok{0.05}\NormalTok{, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{Satu\_ANOVA =} \FunctionTok{summary}\NormalTok{(}\FunctionTok{aov}\NormalTok{(y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ g))[[}\DecValTok{1}\NormalTok{]][[}\StringTok{"Pr(\textgreater{}F)"}\NormalTok{]][}\DecValTok{1}\NormalTok{] }\SpecialCharTok{\textless{}=} \FloatTok{0.05}
+\NormalTok{  )}
+\NormalTok{\})}
+
+\FunctionTok{round}\NormalTok{(}\FunctionTok{rowMeans}\NormalTok{(hasil), }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Banyak_uji_t   Satu_ANOVA 
+       0.353        0.051 
+\end{verbatim}
+
+\textbf{Interpretasi:} Simulasi dilakukan sebanyak 3.000 kali pada enam
+kelompok yang berasal dari populasi dengan rata-rata sama. Hasil
+simulasi pada materi menunjukkan bahwa banyak uji t tanpa koreksi lebih
+sering menghasilkan perbedaan palsu dibandingkan satu uji ANOVA. ANOVA
+lebih sesuai untuk menguji kesamaan rata-rata beberapa kelompok secara
+bersamaan karena tingkat kesalahan Tipe I keseluruhan lebih terkendali.
+
+\section{Uji F: Membandingkan Dua
+Varians}\label{uji-f-membandingkan-dua-varians}
+
+\subsection{Distribusi F}\label{distribusi-f}
+
+Distribusi F digunakan untuk menganalisis rasio dua varians sampel.
+Nilai distribusi F selalu positif dan memiliki bentuk menceng ke kanan.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{curve}\NormalTok{(}
+  \FunctionTok{df}\NormalTok{(x, }\DecValTok{2}\NormalTok{, }\DecValTok{20}\NormalTok{),}
+  \AttributeTok{from =} \DecValTok{0}\NormalTok{, }\AttributeTok{to =} \DecValTok{5}\NormalTok{,}
+  \AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{,}
+  \AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+  \AttributeTok{xlab =} \StringTok{"F"}\NormalTok{,}
+  \AttributeTok{ylab =} \StringTok{"Kepadatan"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"Distribusi F untuk Beberapa Derajat Bebas"}
+\NormalTok{)}
+
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{df}\NormalTok{(x, }\DecValTok{5}\NormalTok{, }\DecValTok{20}\NormalTok{), }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#DD8452"}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{df}\NormalTok{(x, }\DecValTok{10}\NormalTok{, }\DecValTok{50}\NormalTok{), }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#55A868"}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}
+  \StringTok{"topright"}\NormalTok{,}
+  \AttributeTok{bty =} \StringTok{"n"}\NormalTok{,}
+  \AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+  \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#4C72B0"}\NormalTok{, }\StringTok{"\#DD8452"}\NormalTok{, }\StringTok{"\#55A868"}\NormalTok{),}
+  \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"F(2, 20)"}\NormalTok{, }\StringTok{"F(5, 20)"}\NormalTok{, }\StringTok{"F(10, 50)"}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-3-1.pdf}}
+
+\textbf{Interpretasi:} Grafik menunjukkan beberapa bentuk distribusi F
+dengan derajat bebas berbeda. Distribusi F hanya memiliki nilai positif
+dan cenderung menceng ke kanan. Perubahan derajat bebas memengaruhi
+bentuk dan penyebaran kurva distribusi.
+
+\subsection{Contoh: Konsistensi Dua Mesin
+Pengisi}\label{contoh-konsistensi-dua-mesin-pengisi}
+
+Contoh ini membandingkan varians hasil pengisian dua mesin. Hipotesis
+yang digunakan:
+
+\begin{itemize}
+\tightlist
+\item
+  (H\_0): varians mesin A sama dengan varians mesin B.
+\item
+  (H\_1): varians mesin A berbeda dengan varians mesin B.
+\item
+  Taraf signifikansi: (\alpha = 0,05).
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{1202}\NormalTok{)}
+
+\NormalTok{mesin\_A }\OtherTok{\textless{}{-}} \FunctionTok{round}\NormalTok{(}\FunctionTok{rnorm}\NormalTok{(}\DecValTok{21}\NormalTok{, }\DecValTok{250}\NormalTok{, }\FloatTok{6.5}\NormalTok{), }\DecValTok{1}\NormalTok{)}
+\NormalTok{mesin\_B }\OtherTok{\textless{}{-}} \FunctionTok{round}\NormalTok{(}\FunctionTok{rnorm}\NormalTok{(}\DecValTok{16}\NormalTok{, }\DecValTok{250}\NormalTok{, }\FloatTok{3.8}\NormalTok{), }\DecValTok{1}\NormalTok{)}
+
+\FunctionTok{round}\NormalTok{(}
+  \FunctionTok{c}\NormalTok{(}\AttributeTok{Var\_A =} \FunctionTok{var}\NormalTok{(mesin\_A), }\AttributeTok{Var\_B =} \FunctionTok{var}\NormalTok{(mesin\_B)),}
+  \DecValTok{3}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+ Var_A  Var_B 
+60.020 21.577 
+\end{verbatim}
+
+\textbf{Interpretasi:} Varians digunakan untuk melihat tingkat
+penyebaran hasil pengisian mesin. Varians yang lebih kecil menunjukkan
+hasil yang lebih konsisten. Pada data simulasi ini, varians mesin A
+lebih besar daripada varians mesin B.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{F\_hit }\OtherTok{\textless{}{-}} \FunctionTok{var}\NormalTok{(mesin\_A) }\SpecialCharTok{/} \FunctionTok{var}\NormalTok{(mesin\_B)}
+
+\NormalTok{df1 }\OtherTok{\textless{}{-}} \FunctionTok{length}\NormalTok{(mesin\_A) }\SpecialCharTok{{-}} \DecValTok{1}
+\NormalTok{df2 }\OtherTok{\textless{}{-}} \FunctionTok{length}\NormalTok{(mesin\_B) }\SpecialCharTok{{-}} \DecValTok{1}
+
+\NormalTok{p\_dua }\OtherTok{\textless{}{-}} \DecValTok{2} \SpecialCharTok{*} \FunctionTok{min}\NormalTok{(}
+  \FunctionTok{pf}\NormalTok{(F\_hit, df1, df2),}
+  \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pf}\NormalTok{(F\_hit, df1, df2)}
+\NormalTok{)}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{F =} \FunctionTok{round}\NormalTok{(F\_hit, }\DecValTok{3}\NormalTok{),}
+  \AttributeTok{df1 =}\NormalTok{ df1,}
+  \AttributeTok{df2 =}\NormalTok{ df2,}
+  \AttributeTok{p\_value =} \FunctionTok{signif}\NormalTok{(p\_dua, }\DecValTok{4}\NormalTok{),}
+  \AttributeTok{F\_kritis\_atas =} \FunctionTok{round}\NormalTok{(}\FunctionTok{qf}\NormalTok{(}\FloatTok{0.975}\NormalTok{, df1, df2), }\DecValTok{3}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            F           df1           df2       p_value F_kritis_atas 
+      2.78200      20.00000      15.00000       0.04803       2.75600 
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{var.test}\NormalTok{(mesin\_A, mesin\_B)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    F test to compare two variances
+
+data:  mesin_A and mesin_B
+F = 2.7816, num df = 20, denom df = 15, p-value = 0.04803
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 1.009341 7.157439
+sample estimates:
+ratio of variances 
+          2.781645 
+\end{verbatim}
+
+\textbf{Interpretasi:} Berdasarkan hasil pada materi, nilai F sekitar
+2,782 dengan \emph{p-value} 0,04803. Karena \emph{p-value} lebih kecil
+dari 0,05, maka (H\_0) ditolak. Artinya, terdapat perbedaan varians yang
+signifikan antara kedua mesin. Varians mesin B lebih kecil sehingga
+mesin B menunjukkan hasil pengisian yang lebih konsisten. Uji F dua
+varians sensitif terhadap penyimpangan normalitas, sehingga asumsi
+normalitas perlu diperhatikan.
+
+\section{Logika One-Way ANOVA}\label{logika-one-way-anova}
+
+\subsection{Hipotesis One-Way ANOVA}\label{hipotesis-one-way-anova}
+
+One-Way ANOVA digunakan untuk membandingkan rata-rata dari tiga kelompok
+atau lebih berdasarkan satu faktor.
+
+\begin{itemize}
+\tightlist
+\item
+  (H\_0): seluruh rata-rata kelompok sama.
+\item
+  (H\_1): setidaknya terdapat satu rata-rata kelompok yang berbeda.
+\end{itemize}
+
+Penolakan (H\_0) tidak berarti seluruh kelompok berbeda satu sama lain.
+Uji lanjut diperlukan untuk mengetahui pasangan kelompok yang berbeda.
+
+\subsection{Perbandingan Variasi Antarkelompok dan Dalam
+Kelompok}\label{perbandingan-variasi-antarkelompok-dan-dalam-kelompok}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{1203}\NormalTok{)}
+
+\NormalTok{mean\_kel }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\AttributeTok{A =} \DecValTok{60}\NormalTok{, }\AttributeTok{B =} \DecValTok{65}\NormalTok{, }\AttributeTok{C =} \DecValTok{70}\NormalTok{)}
+
+\NormalTok{buat }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(sd) \{}
+\NormalTok{  y }\OtherTok{\textless{}{-}} \FunctionTok{unlist}\NormalTok{(}\FunctionTok{lapply}\NormalTok{(mean\_kel, }\ControlFlowTok{function}\NormalTok{(m) \{}
+\NormalTok{    z }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{15}\NormalTok{)}
+\NormalTok{    m }\SpecialCharTok{+}\NormalTok{ sd }\SpecialCharTok{*}\NormalTok{ (z }\SpecialCharTok{{-}} \FunctionTok{mean}\NormalTok{(z)) }\SpecialCharTok{/} \FunctionTok{sd}\NormalTok{(z)}
+\NormalTok{  \}))}
+
+  \FunctionTok{data.frame}\NormalTok{(}
+    \AttributeTok{y =}\NormalTok{ y,}
+    \AttributeTok{g =} \FunctionTok{rep}\NormalTok{(}\FunctionTok{names}\NormalTok{(mean\_kel), }\AttributeTok{each =} \DecValTok{15}\NormalTok{)}
+\NormalTok{  )}
+\NormalTok{\}}
+
+\NormalTok{sken1 }\OtherTok{\textless{}{-}} \FunctionTok{buat}\NormalTok{(}\AttributeTok{sd =} \DecValTok{2}\NormalTok{)}
+\NormalTok{sken2 }\OtherTok{\textless{}{-}} \FunctionTok{buat}\NormalTok{(}\AttributeTok{sd =} \DecValTok{9}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+
+\ControlFlowTok{for}\NormalTok{ (sk }\ControlFlowTok{in} \FunctionTok{list}\NormalTok{(}
+  \FunctionTok{list}\NormalTok{(sken1, }\StringTok{"Skenario 1: sebaran dalam kecil"}\NormalTok{),}
+  \FunctionTok{list}\NormalTok{(sken2, }\StringTok{"Skenario 2: sebaran dalam besar"}\NormalTok{)}
+\NormalTok{)) \{}
+  \FunctionTok{stripchart}\NormalTok{(}
+\NormalTok{    y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ g,}
+    \AttributeTok{data =}\NormalTok{ sk[[}\DecValTok{1}\NormalTok{]],}
+    \AttributeTok{vertical =} \ConstantTok{TRUE}\NormalTok{,}
+    \AttributeTok{method =} \StringTok{"jitter"}\NormalTok{,}
+    \AttributeTok{pch =} \DecValTok{16}\NormalTok{,}
+    \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#4C72B0"}\NormalTok{, }\StringTok{"\#DD8452"}\NormalTok{, }\StringTok{"\#55A868"}\NormalTok{),}
+    \AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{35}\NormalTok{, }\DecValTok{95}\NormalTok{),}
+    \AttributeTok{main =}\NormalTok{ sk[[}\DecValTok{2}\NormalTok{]],}
+    \AttributeTok{ylab =} \StringTok{"Nilai"}
+\NormalTok{  )}
+
+  \FunctionTok{points}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\DecValTok{3}\NormalTok{, mean\_kel, }\AttributeTok{pch =} \StringTok{"{-}"}\NormalTok{, }\AttributeTok{cex =} \DecValTok{4}\NormalTok{, }\AttributeTok{col =} \StringTok{"black"}\NormalTok{)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-8-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} Pada kedua skenario, rata-rata kelompok tetap
+sama, yaitu 60, 65, dan 70. Perbedaannya terletak pada penyebaran data
+di dalam kelompok. Skenario pertama memiliki penyebaran lebih kecil
+sehingga perbedaan rata-rata terlihat lebih jelas. Skenario kedua
+memiliki penyebaran lebih besar sehingga data antarkelompok lebih banyak
+tumpang tindih.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{sapply}\NormalTok{(}
+  \FunctionTok{list}\NormalTok{(}\AttributeTok{Skenario\_1 =}\NormalTok{ sken1, }\AttributeTok{Skenario\_2 =}\NormalTok{ sken2),}
+  \ControlFlowTok{function}\NormalTok{(d) \{}
+    \FunctionTok{round}\NormalTok{(}
+      \FunctionTok{summary}\NormalTok{(}\FunctionTok{aov}\NormalTok{(y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ g, }\AttributeTok{data =}\NormalTok{ d))[[}\DecValTok{1}\NormalTok{]][}\DecValTok{1}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"F value"}\NormalTok{, }\StringTok{"Pr(\textgreater{}F)"}\NormalTok{)],}
+      \DecValTok{4}
+\NormalTok{    )}
+\NormalTok{  \}}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+        Skenario_1 Skenario_2
+F value 93.75      4.6296    
+Pr(>F)  0          0.0152    
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai F pada skenario pertama lebih besar karena
+variasi dalam kelompok relatif kecil dibandingkan variasi antarkelompok.
+Pada skenario kedua, nilai F lebih kecil karena penyebaran data dalam
+kelompok lebih besar. Hasil ini menunjukkan bahwa ANOVA membandingkan
+variasi antarkelompok dengan variasi dalam kelompok.
+
+Secara umum:
+
+{[} F =
+\frac{\text{Variasi antarkelompok}}{\text{Variasi dalam kelompok}} {]}
+
+Jika (H\_0) benar, nilai F cenderung mendekati 1. Nilai F yang semakin
+besar dapat menjadi bukti bahwa rata-rata kelompok tidak seluruhnya
+sama.
+
+\bookmarksetup{startatroot}
+
+\chapter{Dekomposisi Variasi}\label{dekomposisi-variasi}
+
+\section{Rumus Dekomposisi Variasi}\label{rumus-dekomposisi-variasi}
+
+Variasi total dalam ANOVA dibagi menjadi tiga komponen:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{SST (Total Sum of Squares):} variasi seluruh data terhadap
+  rata-rata keseluruhan.
+\item
+  \textbf{SSB (Between Sum of Squares):} variasi rata-rata kelompok
+  terhadap rata-rata keseluruhan.
+\item
+  \textbf{SSW (Within Sum of Squares):} variasi data terhadap rata-rata
+  kelompok masing-masing.
+\end{itemize}
+
+Hubungan ketiganya adalah:
+
+{[} SST = SSB + SSW {]}
+
+\subsection{Perhitungan Manual: Tiga Metode
+Belajar}\label{perhitungan-manual-tiga-metode-belajar}
+
+Lima belas mahasiswa dibagi menjadi tiga kelompok metode belajar, yaitu
+Ceramah, Diskusi, dan Proyek.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{metode }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{metode =} \FunctionTok{factor}\NormalTok{(}
+    \FunctionTok{rep}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"Ceramah"}\NormalTok{, }\StringTok{"Diskusi"}\NormalTok{, }\StringTok{"Proyek"}\NormalTok{), }\AttributeTok{each =} \DecValTok{5}\NormalTok{)}
+\NormalTok{  ),}
+  \AttributeTok{skor =} \FunctionTok{c}\NormalTok{(}
+    \DecValTok{68}\NormalTok{, }\DecValTok{72}\NormalTok{, }\DecValTok{65}\NormalTok{, }\DecValTok{70}\NormalTok{, }\DecValTok{75}\NormalTok{,}
+    \DecValTok{74}\NormalTok{, }\DecValTok{78}\NormalTok{, }\DecValTok{80}\NormalTok{, }\DecValTok{72}\NormalTok{, }\DecValTok{76}\NormalTok{,}
+    \DecValTok{82}\NormalTok{, }\DecValTok{79}\NormalTok{, }\DecValTok{85}\NormalTok{, }\DecValTok{88}\NormalTok{, }\DecValTok{81}
+\NormalTok{  )}
+\NormalTok{)}
+
+\FunctionTok{tapply}\NormalTok{(}
+\NormalTok{  metode}\SpecialCharTok{$}\NormalTok{skor,}
+\NormalTok{  metode}\SpecialCharTok{$}\NormalTok{metode,}
+  \ControlFlowTok{function}\NormalTok{(v) \{}
+    \FunctionTok{c}\NormalTok{(}
+      \AttributeTok{n =} \FunctionTok{length}\NormalTok{(v),}
+      \AttributeTok{Mean =} \FunctionTok{mean}\NormalTok{(v),}
+      \AttributeTok{SD =} \FunctionTok{round}\NormalTok{(}\FunctionTok{sd}\NormalTok{(v), }\DecValTok{3}\NormalTok{)}
+\NormalTok{    )}
+\NormalTok{  \}}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+$Ceramah
+     n   Mean     SD 
+ 5.000 70.000  3.808 
+
+$Diskusi
+     n   Mean     SD 
+ 5.000 76.000  3.162 
+
+$Proyek
+     n   Mean     SD 
+ 5.000 83.000  3.536 
+\end{verbatim}
+
+\textbf{Interpretasi:} Ringkasan data menunjukkan bahwa kelompok Ceramah
+memiliki rata-rata skor 70, kelompok Diskusi 76, dan kelompok Proyek 83.
+Berdasarkan rata-rata tersebut, kelompok Proyek memperoleh skor
+tertinggi, sedangkan kelompok Ceramah memperoleh skor terendah.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{y }\OtherTok{\textless{}{-}}\NormalTok{ metode}\SpecialCharTok{$}\NormalTok{skor}
+\NormalTok{g }\OtherTok{\textless{}{-}}\NormalTok{ metode}\SpecialCharTok{$}\NormalTok{metode}
+
+\NormalTok{grand }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(y)}
+\NormalTok{mean\_g }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(y, g, mean)}
+\NormalTok{n\_g }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(y, g, length)}
+
+\NormalTok{SST }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{((y }\SpecialCharTok{{-}}\NormalTok{ grand)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+\NormalTok{SSB }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(n\_g }\SpecialCharTok{*}\NormalTok{ (mean\_g }\SpecialCharTok{{-}}\NormalTok{ grand)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+\NormalTok{SSW }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{((y }\SpecialCharTok{{-}}\NormalTok{ mean\_g[g])}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{Grand\_mean =}\NormalTok{ grand,}
+  \AttributeTok{SST =}\NormalTok{ SST,}
+  \AttributeTok{SSB =}\NormalTok{ SSB,}
+  \AttributeTok{SSW =}\NormalTok{ SSW,}
+  \AttributeTok{SSB\_plus\_SSW =}\NormalTok{ SSB }\SpecialCharTok{+}\NormalTok{ SSW}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  Grand_mean          SST          SSB          SSW SSB_plus_SSW 
+    76.33333    571.33333    423.33333    148.00000    571.33333 
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai SST menunjukkan variasi total seluruh skor
+mahasiswa. Nilai SSB menunjukkan variasi yang berasal dari perbedaan
+rata-rata ketiga metode belajar, sedangkan SSW menunjukkan variasi skor
+di dalam masing-masing metode. Nilai SSB ditambah SSW sama dengan SST,
+sehingga dekomposisi variasi telah sesuai.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{tabel\_dekomposisi }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{Metode =} \FunctionTok{names}\NormalTok{(mean\_g),}
+  \AttributeTok{n =} \FunctionTok{as.numeric}\NormalTok{(n\_g),}
+  \AttributeTok{Mean =} \FunctionTok{as.numeric}\NormalTok{(mean\_g),}
+  \AttributeTok{Deviasi\_ke\_grand =} \FunctionTok{as.numeric}\NormalTok{(mean\_g }\SpecialCharTok{{-}}\NormalTok{ grand),}
+  \AttributeTok{Kontribusi\_SSB =} \FunctionTok{as.numeric}\NormalTok{(n\_g }\SpecialCharTok{*}\NormalTok{ (mean\_g }\SpecialCharTok{{-}}\NormalTok{ grand)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{),}
+  \AttributeTok{Kontribusi\_SSW =} \FunctionTok{as.numeric}\NormalTok{(}
+    \FunctionTok{tapply}\NormalTok{((y }\SpecialCharTok{{-}}\NormalTok{ mean\_g[g])}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{, g, sum)}
+\NormalTok{  )}
+\NormalTok{)}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  tabel\_dekomposisi,}
+  \AttributeTok{digits =} \DecValTok{2}\NormalTok{,}
+  \AttributeTok{caption =} \StringTok{"Tabel bantu dekomposisi variasi"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Tabel bantu dekomposisi variasi}\tabularnewline
+\toprule\noalign{}
+Metode & n & Mean & Deviasi\_ke\_grand & Kontribusi\_SSB &
+Kontribusi\_SSW \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Metode & n & Mean & Deviasi\_ke\_grand & Kontribusi\_SSB &
+Kontribusi\_SSW \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ceramah & 5 & 70 & -6.33 & 200.56 & 58 \\
+Diskusi & 5 & 76 & -0.33 & 0.56 & 40 \\
+Proyek & 5 & 83 & 6.67 & 222.22 & 50 \\
+\end{longtable}
+
+\textbf{Interpretasi:} Tabel memperlihatkan kontribusi setiap metode
+terhadap variasi antarkelompok dan dalam kelompok. Metode Proyek
+memberikan kontribusi SSB terbesar karena rata-ratanya paling jauh dari
+rata-rata keseluruhan. Sementara itu, kontribusi SSW menunjukkan
+penyebaran skor mahasiswa di dalam masing-masing metode.
+
+\section{Tabel ANOVA}\label{tabel-anova}
+
+\subsection{Menyusun Tabel ANOVA Secara
+Manual}\label{menyusun-tabel-anova-secara-manual}
+
+Tabel ANOVA memuat Sum of Squares (SS), derajat bebas (df), Mean Square
+(MS), statistik F, dan \emph{p-value}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{k\_g }\OtherTok{\textless{}{-}} \FunctionTok{nlevels}\NormalTok{(g)}
+\NormalTok{N\_g }\OtherTok{\textless{}{-}} \FunctionTok{length}\NormalTok{(y)}
+
+\NormalTok{dfB }\OtherTok{\textless{}{-}}\NormalTok{ k\_g }\SpecialCharTok{{-}} \DecValTok{1}
+\NormalTok{dfW }\OtherTok{\textless{}{-}}\NormalTok{ N\_g }\SpecialCharTok{{-}}\NormalTok{ k\_g}
+
+\NormalTok{MSB }\OtherTok{\textless{}{-}}\NormalTok{ SSB }\SpecialCharTok{/}\NormalTok{ dfB}
+\NormalTok{MSW }\OtherTok{\textless{}{-}}\NormalTok{ SSW }\SpecialCharTok{/}\NormalTok{ dfW}
+
+\NormalTok{F\_anova }\OtherTok{\textless{}{-}}\NormalTok{ MSB }\SpecialCharTok{/}\NormalTok{ MSW}
+\NormalTok{p\_anova }\OtherTok{\textless{}{-}} \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pf}\NormalTok{(F\_anova, dfB, dfW)}
+
+\NormalTok{tabel\_anova }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{Sumber =} \FunctionTok{c}\NormalTok{(}
+    \StringTok{"Antarkelompok (metode)"}\NormalTok{,}
+    \StringTok{"Dalam kelompok (residual)"}\NormalTok{,}
+    \StringTok{"Total"}
+\NormalTok{  ),}
+  \AttributeTok{SS =} \FunctionTok{c}\NormalTok{(SSB, SSW, SST),}
+  \AttributeTok{df =} \FunctionTok{c}\NormalTok{(dfB, dfW, N\_g }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{),}
+  \AttributeTok{MS =} \FunctionTok{c}\NormalTok{(MSB, MSW, }\ConstantTok{NA}\NormalTok{),}
+  \AttributeTok{F =} \FunctionTok{c}\NormalTok{(F\_anova, }\ConstantTok{NA}\NormalTok{, }\ConstantTok{NA}\NormalTok{),}
+  \AttributeTok{p\_value =} \FunctionTok{c}\NormalTok{(p\_anova, }\ConstantTok{NA}\NormalTok{, }\ConstantTok{NA}\NormalTok{)}
+\NormalTok{)}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  tabel\_anova,}
+  \AttributeTok{digits =} \DecValTok{4}\NormalTok{,}
+  \AttributeTok{caption =} \StringTok{"Tabel ANOVA (perhitungan manual)"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Tabel ANOVA (perhitungan manual)}\tabularnewline
+\toprule\noalign{}
+Sumber & SS & df & MS & F & p\_value \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Sumber & SS & df & MS & F & p\_value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Antarkelompok (metode) & 423.3333 & 2 & 211.6667 & 17.1622 & 3e-04 \\
+Dalam kelompok (residual) & 148.0000 & 12 & 12.3333 & NA & NA \\
+Total & 571.3333 & 14 & NA & NA & NA \\
+\end{longtable}
+
+\textbf{Interpretasi:} Tabel ANOVA menunjukkan perbandingan variasi
+antarkelompok dan dalam kelompok. Nilai F diperoleh dari pembagian MSB
+dengan MSW. Jika nilai F besar dan \emph{p-value} lebih kecil dari 0,05,
+terdapat bukti yang cukup untuk menyatakan bahwa setidaknya satu
+rata-rata kelompok berbeda.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{qf}\NormalTok{(}\FloatTok{0.95}\NormalTok{, dfB, dfW)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 3.885294
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai tersebut merupakan F kritis pada taraf
+signifikansi 5\%. Nilai F hitung akan dibandingkan dengan F kritis untuk
+membantu menentukan keputusan pengujian.
+
+\subsection{\texorpdfstring{ANOVA Menggunakan Fungsi
+\texttt{aov()}}{ANOVA Menggunakan Fungsi aov()}}\label{anova-menggunakan-fungsi-aov}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_metode }\OtherTok{\textless{}{-}} \FunctionTok{aov}\NormalTok{(skor }\SpecialCharTok{\textasciitilde{}}\NormalTok{ metode, }\AttributeTok{data =}\NormalTok{ metode)}
+\FunctionTok{summary}\NormalTok{(model\_metode)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+metode       2  423.3  211.67   17.16 0.000302 ***
+Residuals   12  148.0   12.33                     
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\textbf{Interpretasi:} Berdasarkan hasil pada materi, diperoleh F hitung
+sebesar 17,16 dan \emph{p-value} sebesar 0,000302. Karena \emph{p-value}
+lebih kecil dari 0,05, maka (H\_0) ditolak. Artinya, terdapat perbedaan
+rata-rata skor yang signifikan di antara setidaknya dua metode belajar.
+Hasil ini sejalan dengan perhitungan manual.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{curve}\NormalTok{(}
+  \FunctionTok{df}\NormalTok{(x, dfB, dfW),}
+  \AttributeTok{from =} \DecValTok{0}\NormalTok{,}
+  \AttributeTok{to =} \FunctionTok{max}\NormalTok{(}\DecValTok{15}\NormalTok{, F\_anova }\SpecialCharTok{+} \DecValTok{2}\NormalTok{),}
+  \AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+  \AttributeTok{xlab =} \StringTok{"F"}\NormalTok{,}
+  \AttributeTok{ylab =} \StringTok{"Kepadatan"}\NormalTok{,}
+  \AttributeTok{main =} \FunctionTok{paste0}\NormalTok{(}
+    \StringTok{"F("}\NormalTok{, dfB, }\StringTok{", "}\NormalTok{, dfW,}
+    \StringTok{"): F hitung = "}\NormalTok{, }\FunctionTok{round}\NormalTok{(F\_anova, }\DecValTok{2}\NormalTok{)}
+\NormalTok{  )}
+\NormalTok{)}
+
+\FunctionTok{abline}\NormalTok{(}
+  \AttributeTok{v =} \FunctionTok{qf}\NormalTok{(}\FloatTok{0.95}\NormalTok{, dfB, dfW),}
+  \AttributeTok{lty =} \DecValTok{2}\NormalTok{,}
+  \AttributeTok{col =} \StringTok{"firebrick"}
+\NormalTok{)}
+
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =}\NormalTok{ F\_anova, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}
+  \StringTok{"topright"}\NormalTok{,}
+  \AttributeTok{bty =} \StringTok{"n"}\NormalTok{,}
+  \AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+  \AttributeTok{lwd =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{),}
+  \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"firebrick"}\NormalTok{, }\StringTok{"\#4C72B0"}\NormalTok{),}
+  \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"F kritis (alpha = 0,05)"}\NormalTok{, }\StringTok{"F hitung"}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-16-1.pdf}}
+
+\textbf{Interpretasi:} Garis F hitung menunjukkan posisi statistik
+pengujian pada distribusi F, sedangkan garis putus-putus menunjukkan
+nilai F kritis. Pada contoh ini, F hitung lebih besar daripada F kritis
+sehingga keputusan pengujian adalah menolak (H\_0).
+
+\subsubsection{Hubungan ANOVA dengan Uji
+t}\label{hubungan-anova-dengan-uji-t}
+
+Untuk dua kelompok, One-Way ANOVA dengan asumsi varians sama setara
+dengan uji t pooled dua arah, yaitu (F = t\^{}2).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{dua }\OtherTok{\textless{}{-}} \FunctionTok{droplevels}\NormalTok{(}
+  \FunctionTok{subset}\NormalTok{(metode, metode }\SpecialCharTok{!=} \StringTok{"Proyek"}\NormalTok{)}
+\NormalTok{)}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{t\_kuadrat =} \FunctionTok{unname}\NormalTok{(}
+    \FunctionTok{t.test}\NormalTok{(}
+\NormalTok{      skor }\SpecialCharTok{\textasciitilde{}}\NormalTok{ metode,}
+      \AttributeTok{data =}\NormalTok{ dua,}
+      \AttributeTok{var.equal =} \ConstantTok{TRUE}
+\NormalTok{    )}\SpecialCharTok{$}\NormalTok{statistic}\SpecialCharTok{\^{}}\DecValTok{2}
+\NormalTok{  ),}
+  \AttributeTok{F =} \FunctionTok{summary}\NormalTok{(}
+    \FunctionTok{aov}\NormalTok{(skor }\SpecialCharTok{\textasciitilde{}}\NormalTok{ metode, }\AttributeTok{data =}\NormalTok{ dua)}
+\NormalTok{  )[[}\DecValTok{1}\NormalTok{]][[}\StringTok{"F value"}\NormalTok{]][}\DecValTok{1}\NormalTok{]}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+t_kuadrat         F 
+ 7.346939  7.346939 
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai kuadrat statistik t sama dengan nilai F
+dari ANOVA pada dua kelompok. Hal ini menunjukkan bahwa kedua metode
+pengujian memberikan hasil yang setara ketika hanya terdapat dua
+kelompok dan asumsi varians sama digunakan.
+
+\section{Asumsi dan Alternatif}\label{asumsi-dan-alternatif}
+
+Sebelum menggunakan ANOVA klasik, terdapat tiga asumsi utama yang perlu
+diperhatikan:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Independensi:} setiap observasi harus saling bebas.
+\item
+  \textbf{Normalitas residual:} residual pada setiap kelompok mendekati
+  distribusi normal.
+\item
+  \textbf{Kesamaan varians:} varians antarkelompok relatif sama.
+\end{enumerate}
+
+\subsection{Pemeriksaan Residual}\label{pemeriksaan-residual}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{res }\OtherTok{\textless{}{-}} \FunctionTok{residuals}\NormalTok{(model\_metode)}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+
+\FunctionTok{qqnorm}\NormalTok{(}
+\NormalTok{  res,}
+  \AttributeTok{pch =} \DecValTok{16}\NormalTok{,}
+  \AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"QQ{-}plot residual"}
+\NormalTok{)}
+\FunctionTok{qqline}\NormalTok{(res, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(}
+  \FunctionTok{fitted}\NormalTok{(model\_metode),}
+\NormalTok{  res,}
+  \AttributeTok{pch =} \DecValTok{16}\NormalTok{,}
+  \AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{,}
+  \AttributeTok{xlab =} \StringTok{"Mean kelompok (fitted)"}\NormalTok{,}
+  \AttributeTok{ylab =} \StringTok{"Residual"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"Residual vs fitted"}
+\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h =} \DecValTok{0}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-18-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} QQ-plot digunakan untuk memeriksa apakah residual
+mengikuti distribusi normal. Titik-titik yang berada di sekitar garis
+diagonal menunjukkan bahwa residual secara umum mendekati normal. Grafik
+residual terhadap nilai \emph{fitted} digunakan untuk melihat pola
+penyebaran residual. Penyebaran yang relatif acak di sekitar garis nol
+merupakan indikasi yang baik.
+
+\subsection{Pemeriksaan Kesamaan
+Varians}\label{pemeriksaan-kesamaan-varians}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{sd\_g }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(metode}\SpecialCharTok{$}\NormalTok{skor, metode}\SpecialCharTok{$}\NormalTok{metode, sd)}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{Rasio\_SD\_maks\_min =} \FunctionTok{round}\NormalTok{(}\FunctionTok{max}\NormalTok{(sd\_g) }\SpecialCharTok{/} \FunctionTok{min}\NormalTok{(sd\_g), }\DecValTok{2}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Rasio_SD_maks_min 
+              1.2 
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{bartlett.test}\NormalTok{(skor }\SpecialCharTok{\textasciitilde{}}\NormalTok{ metode, }\AttributeTok{data =}\NormalTok{ metode)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    Bartlett test of homogeneity of variances
+
+data:  skor by metode
+Bartlett's K-squared = 0.12404, df = 2, p-value = 0.9399
+\end{verbatim}
+
+\textbf{Interpretasi:} Rasio standar deviasi pada contoh ini sekitar
+1,2, sehingga perbedaan penyebaran antarkelompok relatif kecil. Hasil
+Bartlett pada materi memiliki \emph{p-value} 0,9399, lebih besar dari
+0,05. Dengan demikian, tidak terdapat bukti yang cukup untuk menyatakan
+bahwa varians ketiga kelompok berbeda. Asumsi kesamaan varians dapat
+dianggap terpenuhi secara wajar.
+
+\subsection{Welch ANOVA}\label{welch-anova}
+
+Welch ANOVA digunakan sebagai alternatif apabila asumsi kesamaan varians
+tidak terpenuhi.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{oneway.test}\NormalTok{(skor }\SpecialCharTok{\textasciitilde{}}\NormalTok{ metode, }\AttributeTok{data =}\NormalTok{ metode)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    One-way analysis of means (not assuming equal variances)
+
+data:  skor and metode
+F = 14.571, num df = 2.0000, denom df = 7.9524, p-value = 0.002191
+\end{verbatim}
+
+\textbf{Interpretasi:} Welch ANOVA menguji perbedaan rata-rata kelompok
+tanpa mengasumsikan varians yang sama. Berdasarkan hasil pada materi,
+\emph{p-value} sebesar 0,002191 lebih kecil dari 0,05. Dengan demikian,
+terdapat perbedaan rata-rata yang signifikan di antara metode belajar.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{oneway.test}\NormalTok{(}
+\NormalTok{  skor }\SpecialCharTok{\textasciitilde{}}\NormalTok{ metode,}
+  \AttributeTok{data =}\NormalTok{ metode,}
+  \AttributeTok{var.equal =} \ConstantTok{TRUE}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    One-way analysis of means
+
+data:  skor and metode
+F = 17.162, num df = 2, denom df = 12, p-value = 0.0003022
+\end{verbatim}
+
+\textbf{Interpretasi:} Ketika \texttt{var.equal\ =\ TRUE}, hasil
+pengujian sejalan dengan ANOVA klasik menggunakan \texttt{aov()}. Pada
+contoh ini, hasil ANOVA klasik dan Welch ANOVA sama-sama menunjukkan
+adanya perbedaan rata-rata yang signifikan.
+
+\section{Besar Efek dan Uji Lanjut}\label{besar-efek-dan-uji-lanjut}
+
+\subsection{Eta Squared}\label{eta-squared}
+
+Eta squared ((\eta\^{}2)) digunakan untuk mengetahui proporsi variasi
+total yang dapat dijelaskan oleh perbedaan kelompok.
+
+{[} \eta\^{}2 = \frac{SSB}{SST} {]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{eta\_kuadrat }\OtherTok{\textless{}{-}}\NormalTok{ SSB }\SpecialCharTok{/}\NormalTok{ SST}
+\FunctionTok{round}\NormalTok{(eta\_kuadrat, }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.741
+\end{verbatim}
+
+\textbf{Interpretasi:} Berdasarkan hasil pada materi, nilai eta squared
+sebesar 0,741. Artinya, sekitar 74,1\% variasi skor tes dapat dijelaskan
+oleh perbedaan metode belajar. Sisanya berkaitan dengan variasi di dalam
+kelompok atau faktor lain yang tidak dijelaskan oleh model. Nilai ini
+menunjukkan bahwa metode belajar memiliki besar efek yang kuat pada data
+contoh.
+
+\subsection{Tukey HSD}\label{tukey-hsd}
+
+Tukey HSD merupakan uji lanjut untuk mengetahui pasangan kelompok mana
+yang memiliki perbedaan rata-rata secara signifikan. Uji ini dilakukan
+setelah ANOVA menunjukkan hasil yang signifikan.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{tukey\_metode }\OtherTok{\textless{}{-}} \FunctionTok{TukeyHSD}\NormalTok{(}
+\NormalTok{  model\_metode,}
+  \AttributeTok{conf.level =} \FloatTok{0.95}
+\NormalTok{)}
+
+\NormalTok{tukey\_metode}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = skor ~ metode, data = metode)
+
+$metode
+                diff        lwr      upr     p adj
+Diskusi-Ceramah    6 0.07437914 11.92562 0.0471380
+Proyek-Ceramah    13 7.07437914 18.92562 0.0002131
+Proyek-Diskusi     7 1.07437914 12.92562 0.0211259
+\end{verbatim}
+
+\textbf{Interpretasi:} Hasil Tukey HSD membandingkan setiap pasangan
+metode belajar. Pasangan dinyatakan berbeda signifikan apabila nilai
+\texttt{p\ adj} lebih kecil atau sama dengan 0,05. Berdasarkan hasil
+pada materi, ketiga pasangan metode menunjukkan perbedaan signifikan.
+Metode Proyek memiliki rata-rata skor tertinggi.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{10}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+
+\FunctionTok{plot}\NormalTok{(}
+\NormalTok{  tukey\_metode,}
+  \AttributeTok{las =} \DecValTok{1}\NormalTok{,}
+  \AttributeTok{col =} \StringTok{"\#4C72B0"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-25-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{2}\NormalTok{) }\SpecialCharTok{+} \FloatTok{0.1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} Grafik Tukey HSD memperlihatkan selisih rata-rata
+beserta interval kepercayaan untuk setiap pasangan metode. Interval yang
+tidak melewati angka nol menunjukkan adanya perbedaan rata-rata yang
+signifikan pada taraf 5\%.
+
+\bookmarksetup{startatroot}
+
+\chapter{\texorpdfstring{Studi Kasus Komprehensif: Pakan Anak Ayam
+(\texttt{chickwts})}{Studi Kasus Komprehensif: Pakan Anak Ayam (chickwts)}}\label{studi-kasus-komprehensif-pakan-anak-ayam-chickwts}
+
+Dataset \texttt{chickwts} merupakan data bawaan R yang berisi berat anak
+ayam berdasarkan enam jenis pakan. Tujuan analisis adalah mengetahui
+apakah jenis pakan berpengaruh terhadap rata-rata berat anak ayam.
+
+\subsection{Langkah 1: Eksplorasi Data}\label{langkah-1-eksplorasi-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ck }\OtherTok{\textless{}{-}}\NormalTok{ chickwts}
+
+\NormalTok{ck}\SpecialCharTok{$}\NormalTok{feed }\OtherTok{\textless{}{-}} \FunctionTok{reorder}\NormalTok{(}
+\NormalTok{  ck}\SpecialCharTok{$}\NormalTok{feed,}
+\NormalTok{  ck}\SpecialCharTok{$}\NormalTok{weight,}
+  \AttributeTok{FUN =}\NormalTok{ median}
+\NormalTok{)}
+
+\NormalTok{ringkasan\_ck }\OtherTok{\textless{}{-}} \FunctionTok{do.call}\NormalTok{(}
+\NormalTok{  rbind,}
+  \FunctionTok{tapply}\NormalTok{(}
+\NormalTok{    ck}\SpecialCharTok{$}\NormalTok{weight,}
+\NormalTok{    ck}\SpecialCharTok{$}\NormalTok{feed,}
+    \ControlFlowTok{function}\NormalTok{(v) \{}
+      \FunctionTok{round}\NormalTok{(}
+        \FunctionTok{c}\NormalTok{(}
+          \AttributeTok{n =} \FunctionTok{length}\NormalTok{(v),}
+          \AttributeTok{Mean =} \FunctionTok{mean}\NormalTok{(v),}
+          \AttributeTok{SD =} \FunctionTok{sd}\NormalTok{(v)}
+\NormalTok{        ),}
+        \DecValTok{1}
+\NormalTok{      )}
+\NormalTok{    \}}
+\NormalTok{  )}
+\NormalTok{)}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  ringkasan\_ck,}
+  \AttributeTok{caption =} \StringTok{"Berat anak ayam berdasarkan jenis pakan (gram)"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Berat anak ayam berdasarkan jenis pakan (gram)}\tabularnewline
+\toprule\noalign{}
+& n & Mean & SD \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& n & Mean & SD \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+horsebean & 10 & 160.2 & 38.6 \\
+linseed & 12 & 218.8 & 52.2 \\
+soybean & 14 & 246.4 & 54.1 \\
+meatmeal & 11 & 276.9 & 64.9 \\
+sunflower & 12 & 328.9 & 48.8 \\
+casein & 12 & 323.6 & 64.4 \\
+\end{longtable}
+
+\textbf{Interpretasi:} Tabel menunjukkan jumlah pengamatan, rata-rata
+berat, dan standar deviasi untuk setiap jenis pakan. Berdasarkan materi,
+rata-rata berat tertinggi terdapat pada kelompok sunflower dan casein,
+sedangkan rata-rata terendah terdapat pada kelompok horsebean.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{7}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+
+\FunctionTok{boxplot}\NormalTok{(}
+\NormalTok{  weight }\SpecialCharTok{\textasciitilde{}}\NormalTok{ feed,}
+  \AttributeTok{data =}\NormalTok{ ck,}
+  \AttributeTok{col =} \StringTok{"\#c6dbef"}\NormalTok{,}
+  \AttributeTok{las =} \DecValTok{2}\NormalTok{,}
+  \AttributeTok{xlab =} \StringTok{""}\NormalTok{,}
+  \AttributeTok{ylab =} \StringTok{"Berat (gram)"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"Berat Anak Ayam per Jenis Pakan"}
+\NormalTok{)}
+
+\FunctionTok{stripchart}\NormalTok{(}
+\NormalTok{  weight }\SpecialCharTok{\textasciitilde{}}\NormalTok{ feed,}
+  \AttributeTok{data =}\NormalTok{ ck,}
+  \AttributeTok{vertical =} \ConstantTok{TRUE}\NormalTok{,}
+  \AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{,}
+  \AttributeTok{method =} \StringTok{"jitter"}\NormalTok{,}
+  \AttributeTok{pch =} \DecValTok{16}\NormalTok{,}
+  \AttributeTok{col =} \FunctionTok{rgb}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{0}\NormalTok{, }\DecValTok{0}\NormalTok{, }\FloatTok{0.4}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-27-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{2}\NormalTok{) }\SpecialCharTok{+} \FloatTok{0.1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} Boxplot memperlihatkan perbedaan sebaran berat
+anak ayam pada enam jenis pakan. Kelompok sunflower dan casein cenderung
+memiliki berat lebih tinggi dibandingkan kelompok horsebean. Grafik ini
+memberikan gambaran awal bahwa jenis pakan mungkin berkaitan dengan
+perbedaan berat anak ayam.
+
+\subsection{Langkah 2: Hipotesis dan
+ANOVA}\label{langkah-2-hipotesis-dan-anova}
+
+Hipotesis yang digunakan:
+
+\begin{itemize}
+\tightlist
+\item
+  (H\_0): rata-rata berat anak ayam sama untuk keenam jenis pakan.
+\item
+  (H\_1): setidaknya terdapat satu jenis pakan dengan rata-rata berat
+  yang berbeda.
+\item
+  (\alpha = 0,05).
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_ck }\OtherTok{\textless{}{-}} \FunctionTok{aov}\NormalTok{(weight }\SpecialCharTok{\textasciitilde{}}\NormalTok{ feed, }\AttributeTok{data =}\NormalTok{ ck)}
+
+\FunctionTok{summary}\NormalTok{(model\_ck)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+feed         5 231129   46226   15.37 5.94e-10 ***
+Residuals   65 195556    3009                     
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\textbf{Interpretasi:} Berdasarkan hasil pada materi, nilai F sebesar
+15,37 dengan \emph{p-value} sebesar 5,94 × 10⁻¹⁰. Karena \emph{p-value}
+lebih kecil dari 0,05, maka (H\_0) ditolak. Artinya, terdapat perbedaan
+rata-rata berat anak ayam yang signifikan berdasarkan jenis pakan.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ss\_ck }\OtherTok{\textless{}{-}} \FunctionTok{summary}\NormalTok{(model\_ck)[[}\DecValTok{1}\NormalTok{]][[}\StringTok{"Sum Sq"}\NormalTok{]]}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{eta\_kuadrat =} \FunctionTok{round}\NormalTok{(}
+\NormalTok{    ss\_ck[}\DecValTok{1}\NormalTok{] }\SpecialCharTok{/} \FunctionTok{sum}\NormalTok{(ss\_ck),}
+    \DecValTok{3}
+\NormalTok{  )}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+eta_kuadrat 
+      0.542 
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai eta squared sebesar 0,542 menunjukkan bahwa
+sekitar 54,2\% variasi berat anak ayam dapat dijelaskan oleh jenis
+pakan. Dengan demikian, jenis pakan memberikan kontribusi yang cukup
+besar terhadap variasi berat pada data ini.
+
+\subsection{Langkah 3: Pemeriksaan
+Asumsi}\label{langkah-3-pemeriksaan-asumsi}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+
+\FunctionTok{qqnorm}\NormalTok{(}
+  \FunctionTok{residuals}\NormalTok{(model\_ck),}
+  \AttributeTok{pch =} \DecValTok{16}\NormalTok{,}
+  \AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"QQ{-}plot residual"}
+\NormalTok{)}
+\FunctionTok{qqline}\NormalTok{(}
+  \FunctionTok{residuals}\NormalTok{(model\_ck),}
+  \AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{,}
+  \AttributeTok{lwd =} \DecValTok{2}
+\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(}
+  \FunctionTok{fitted}\NormalTok{(model\_ck),}
+  \FunctionTok{residuals}\NormalTok{(model\_ck),}
+  \AttributeTok{pch =} \DecValTok{16}\NormalTok{,}
+  \AttributeTok{col =} \StringTok{"\#4C72B0"}\NormalTok{,}
+  \AttributeTok{xlab =} \StringTok{"Fitted"}\NormalTok{,}
+  \AttributeTok{ylab =} \StringTok{"Residual"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"Residual vs fitted"}
+\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h =} \DecValTok{0}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-30-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} QQ-plot digunakan untuk menilai normalitas
+residual. Pada materi, titik-titik residual secara umum mengikuti garis
+diagonal. Grafik residual terhadap nilai \emph{fitted} digunakan untuk
+melihat apakah terdapat pola penyebaran tertentu. Kedua grafik membantu
+mengevaluasi kelayakan asumsi ANOVA.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{sd\_ck }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(ck}\SpecialCharTok{$}\NormalTok{weight, ck}\SpecialCharTok{$}\NormalTok{feed, sd)}
+
+\FunctionTok{round}\NormalTok{(}
+  \FunctionTok{max}\NormalTok{(sd\_ck) }\SpecialCharTok{/} \FunctionTok{min}\NormalTok{(sd\_ck),}
+  \DecValTok{2}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 1.68
+\end{verbatim}
+
+\textbf{Interpretasi:} Rasio standar deviasi terbesar terhadap terkecil
+pada materi adalah 1,68. Nilai tersebut masih berada di bawah pedoman
+praktis 2, sehingga perbedaan varians antarkelompok tidak terlalu besar.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{oneway.test}\NormalTok{(weight }\SpecialCharTok{\textasciitilde{}}\NormalTok{ feed, }\AttributeTok{data =}\NormalTok{ ck)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    One-way analysis of means (not assuming equal variances)
+
+data:  weight and feed
+F = 19.662, num df = 5.000, denom df = 29.952, p-value = 1.177e-08
+\end{verbatim}
+
+\textbf{Interpretasi:} Welch ANOVA digunakan sebagai pembanding karena
+tidak mensyaratkan kesamaan varians. Berdasarkan hasil pada materi,
+\emph{p-value} sebesar 1,177 × 10⁻⁸ lebih kecil dari 0,05. Artinya,
+kesimpulan bahwa terdapat perbedaan rata-rata berat berdasarkan jenis
+pakan tetap didukung oleh Welch ANOVA.
+
+\subsection{Langkah 4: Uji Lanjut Tukey
+HSD}\label{langkah-4-uji-lanjut-tukey-hsd}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{tk }\OtherTok{\textless{}{-}} \FunctionTok{TukeyHSD}\NormalTok{(model\_ck)}
+
+\NormalTok{tk\_tab }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(tk}\SpecialCharTok{$}\NormalTok{feed)}
+
+\NormalTok{tk\_tab}\SpecialCharTok{$}\NormalTok{signifikan }\OtherTok{\textless{}{-}} \FunctionTok{ifelse}\NormalTok{(}
+\NormalTok{  tk\_tab}\SpecialCharTok{$}\StringTok{\textasciigrave{}}\AttributeTok{p adj}\StringTok{\textasciigrave{}} \SpecialCharTok{\textless{}=} \FloatTok{0.05}\NormalTok{,}
+  \StringTok{"Ya"}\NormalTok{,}
+  \StringTok{"Tidak"}
+\NormalTok{)}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+  \FunctionTok{round}\NormalTok{(}
+\NormalTok{    tk\_tab[}\FunctionTok{order}\NormalTok{(tk\_tab}\SpecialCharTok{$}\StringTok{\textasciigrave{}}\AttributeTok{p adj}\StringTok{\textasciigrave{}}\NormalTok{), }\DecValTok{1}\SpecialCharTok{:}\DecValTok{4}\NormalTok{],}
+    \DecValTok{3}
+\NormalTok{  ),}
+  \AttributeTok{caption =} \StringTok{"Hasil Tukey HSD untuk seluruh pasangan jenis pakan"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Hasil Tukey HSD untuk seluruh pasangan jenis
+pakan}\tabularnewline
+\toprule\noalign{}
+& diff & lwr & upr & p adj \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& diff & lwr & upr & p adj \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+sunflower-horsebean & 168.717 & 99.753 & 237.680 & 0.000 \\
+casein-horsebean & 163.383 & 94.420 & 232.347 & 0.000 \\
+sunflower-linseed & 110.167 & 44.413 & 175.921 & 0.000 \\
+meatmeal-horsebean & 116.709 & 46.335 & 187.083 & 0.000 \\
+casein-linseed & 104.833 & 39.079 & 170.587 & 0.000 \\
+sunflower-soybean & 82.488 & 19.126 & 145.850 & 0.004 \\
+soybean-horsebean & 86.229 & 19.542 & 152.915 & 0.004 \\
+casein-soybean & 77.155 & 13.792 & 140.517 & 0.008 \\
+meatmeal-linseed & 58.159 & -9.073 & 125.391 & 0.128 \\
+linseed-horsebean & 58.550 & -10.414 & 127.514 & 0.141 \\
+sunflower-meatmeal & 52.008 & -15.224 & 119.240 & 0.221 \\
+casein-meatmeal & 46.674 & -20.558 & 113.906 & 0.332 \\
+meatmeal-soybean & 30.481 & -34.414 & 95.375 & 0.739 \\
+soybean-linseed & 27.679 & -35.684 & 91.041 & 0.793 \\
+casein-sunflower & -5.333 & -71.087 & 60.421 & 1.000 \\
+\end{longtable}
+
+\textbf{Interpretasi:} Hasil Tukey HSD menunjukkan pasangan jenis pakan
+yang berbeda secara signifikan berdasarkan nilai \texttt{p\ adj}.
+Pasangan dengan \emph{p-value} terkoreksi lebih kecil atau sama dengan
+0,05 dinyatakan berbeda signifikan. Pada materi, beberapa pasangan
+seperti sunflower-horsebean dan casein-horsebean menunjukkan perbedaan
+yang signifikan. Sementara itu, casein dan sunflower tidak menunjukkan
+perbedaan berat yang signifikan satu sama lain.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{12}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+
+\FunctionTok{plot}\NormalTok{(}
+\NormalTok{  tk,}
+  \AttributeTok{las =} \DecValTok{1}\NormalTok{,}
+  \AttributeTok{cex.axis =} \FloatTok{0.7}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-34-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{2}\NormalTok{) }\SpecialCharTok{+} \FloatTok{0.1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} Grafik Tukey HSD menunjukkan selisih rata-rata
+untuk seluruh pasangan jenis pakan beserta interval kepercayaannya.
+Interval yang tidak mencakup nol menunjukkan bahwa pasangan tersebut
+berbeda signifikan. Grafik ini membantu mengidentifikasi jenis pakan
+yang memiliki perbedaan berat anak ayam.
+
+\subsection{Pertanyaan Diskusi}\label{pertanyaan-diskusi}
+
+\textbf{1. Apakah jenis pakan berpengaruh terhadap berat anak ayam?}
+
+Ya. Hasil ANOVA menunjukkan nilai F(5, 65) sekitar 15,37 dengan
+\emph{p-value} lebih kecil dari 0,001. Nilai eta squared sebesar 0,542
+menunjukkan bahwa sekitar 54,2\% variasi berat dapat dijelaskan oleh
+jenis pakan.
+
+\textbf{2. Apakah asumsi ANOVA terpenuhi?}
+
+Berdasarkan pemeriksaan pada materi, residual secara umum mendekati
+normal dan rasio standar deviasi terbesar terhadap terkecil sebesar
+1,68. Oleh karena itu, asumsi ANOVA klasik dinilai cukup layak untuk
+digunakan.
+
+\textbf{3. Jenis pakan mana yang menghasilkan berat tertinggi?}
+
+Sunflower dan casein menghasilkan rata-rata berat tertinggi. Hasil Tukey
+HSD menunjukkan bahwa keduanya tidak berbeda signifikan satu sama lain.
+Pemilihan di antara keduanya dapat mempertimbangkan faktor lain seperti
+harga dan ketersediaan.
+
+\textbf{4. Mengapa tidak cukup hanya melaporkan hasil ANOVA signifikan?}
+
+Karena ANOVA hanya menunjukkan bahwa setidaknya terdapat satu rata-rata
+kelompok yang berbeda. Uji lanjut diperlukan untuk mengetahui pasangan
+kelompok mana yang memiliki perbedaan signifikan.
+
+\bookmarksetup{startatroot}
+
+\chapter{Latihan Mandiri}\label{latihan-mandiri-3}
+
+\subsection{\texorpdfstring{Latihan Utama: Dataset
+\texttt{PlantGrowth}}{Latihan Utama: Dataset PlantGrowth}}\label{latihan-utama-dataset-plantgrowth}
+
+Dataset \texttt{PlantGrowth} berisi berat kering tanaman pada tiga
+kelompok, yaitu kontrol (\texttt{ctrl}), perlakuan pertama
+(\texttt{trt1}), dan perlakuan kedua (\texttt{trt2}).
+
+\subsubsection{Tugas 1: Ringkasan dan Visualisasi per
+Kelompok}\label{tugas-1-ringkasan-dan-visualisasi-per-kelompok}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{tapply}\NormalTok{(}
+\NormalTok{  PlantGrowth}\SpecialCharTok{$}\NormalTok{weight,}
+\NormalTok{  PlantGrowth}\SpecialCharTok{$}\NormalTok{group,}
+  \ControlFlowTok{function}\NormalTok{(v) \{}
+    \FunctionTok{round}\NormalTok{(}
+      \FunctionTok{c}\NormalTok{(}
+        \AttributeTok{n =} \FunctionTok{length}\NormalTok{(v),}
+        \AttributeTok{Mean =} \FunctionTok{mean}\NormalTok{(v),}
+        \AttributeTok{SD =} \FunctionTok{sd}\NormalTok{(v)}
+\NormalTok{      ),}
+      \DecValTok{3}
+\NormalTok{    )}
+\NormalTok{  \}}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+$ctrl
+     n   Mean     SD 
+10.000  5.032  0.583 
+
+$trt1
+     n   Mean     SD 
+10.000  4.661  0.794 
+
+$trt2
+     n   Mean     SD 
+10.000  5.526  0.443 
+\end{verbatim}
+
+\textbf{Interpretasi:} Ringkasan menunjukkan jumlah data, rata-rata, dan
+standar deviasi pada masing-masing kelompok. Berdasarkan materi,
+kelompok trt2 memiliki rata-rata berat kering tertinggi, sedangkan
+kelompok trt1 memiliki rata-rata terendah.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{boxplot}\NormalTok{(}
+\NormalTok{  weight }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group,}
+  \AttributeTok{data =}\NormalTok{ PlantGrowth,}
+  \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"grey80"}\NormalTok{, }\StringTok{"\#fdae6b"}\NormalTok{, }\StringTok{"\#a1d99b"}\NormalTok{),}
+  \AttributeTok{ylab =} \StringTok{"Berat kering"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"PlantGrowth"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-36-1.pdf}}
+
+\textbf{Interpretasi:} Boxplot digunakan untuk membandingkan distribusi
+berat kering tanaman pada ketiga kelompok. Grafik memperlihatkan
+perbedaan posisi median dan penyebaran data sehingga dapat digunakan
+sebagai eksplorasi awal sebelum melakukan ANOVA.
+
+\subsubsection{Tugas 2: Menghitung SSB, SSW, SST, dan F secara
+Manual}\label{tugas-2-menghitung-ssb-ssw-sst-dan-f-secara-manual}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{yp }\OtherTok{\textless{}{-}}\NormalTok{ PlantGrowth}\SpecialCharTok{$}\NormalTok{weight}
+\NormalTok{gp }\OtherTok{\textless{}{-}}\NormalTok{ PlantGrowth}\SpecialCharTok{$}\NormalTok{group}
+
+\NormalTok{mp }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(yp, gp, mean)}
+\NormalTok{np }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(yp, gp, length)}
+\NormalTok{gm }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(yp)}
+
+\NormalTok{SSBp }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(np }\SpecialCharTok{*}\NormalTok{ (mp }\SpecialCharTok{{-}}\NormalTok{ gm)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+\NormalTok{SSWp }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{((yp }\SpecialCharTok{{-}}\NormalTok{ mp[gp])}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+
+\NormalTok{Fp }\OtherTok{\textless{}{-}}\NormalTok{ (SSBp }\SpecialCharTok{/} \DecValTok{2}\NormalTok{) }\SpecialCharTok{/}\NormalTok{ (SSWp }\SpecialCharTok{/} \DecValTok{27}\NormalTok{)}
+
+\FunctionTok{round}\NormalTok{(}
+  \FunctionTok{c}\NormalTok{(}
+    \AttributeTok{SSB =}\NormalTok{ SSBp,}
+    \AttributeTok{SSW =}\NormalTok{ SSWp,}
+    \AttributeTok{SST =}\NormalTok{ SSBp }\SpecialCharTok{+}\NormalTok{ SSWp,}
+    \AttributeTok{F =}\NormalTok{ Fp,}
+    \AttributeTok{p =} \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pf}\NormalTok{(Fp, }\DecValTok{2}\NormalTok{, }\DecValTok{27}\NormalTok{)}
+\NormalTok{  ),}
+  \DecValTok{4}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+    SSB     SSW     SST       F       p 
+ 3.7663 10.4921 14.2584  4.8461  0.0159 
+\end{verbatim}
+
+\textbf{Interpretasi:} Perhitungan manual menghasilkan nilai SSB, SSW,
+SST, statistik F, dan \emph{p-value}. Berdasarkan hasil pada materi,
+nilai F sebesar 4,8461 dan \emph{p-value} sebesar 0,0159. Karena
+\emph{p-value} lebih kecil dari 0,05, terdapat perbedaan rata-rata berat
+kering yang signifikan pada setidaknya satu kelompok.
+
+\subsubsection{\texorpdfstring{Tugas 3: Memeriksa dengan \texttt{aov()}
+dan Memeriksa
+Asumsi}{Tugas 3: Memeriksa dengan aov() dan Memeriksa Asumsi}}\label{tugas-3-memeriksa-dengan-aov-dan-memeriksa-asumsi}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_pg }\OtherTok{\textless{}{-}} \FunctionTok{aov}\NormalTok{(}
+\NormalTok{  weight }\SpecialCharTok{\textasciitilde{}}\NormalTok{ group,}
+  \AttributeTok{data =}\NormalTok{ PlantGrowth}
+\NormalTok{)}
+
+\FunctionTok{summary}\NormalTok{(model\_pg)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            Df Sum Sq Mean Sq F value Pr(>F)  
+group        2  3.766  1.8832   4.846 0.0159 *
+Residuals   27 10.492  0.3886                 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\textbf{Interpretasi:} Hasil ANOVA menghasilkan nilai F sebesar 4,846
+dan \emph{p-value} sebesar 0,0159. Karena \emph{p-value} lebih kecil
+dari 0,05, maka (H\_0) ditolak. Artinya, terdapat perbedaan rata-rata
+berat kering tanaman di antara ketiga kelompok.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{round}\NormalTok{(}
+  \FunctionTok{max}\NormalTok{(}\FunctionTok{tapply}\NormalTok{(yp, gp, sd)) }\SpecialCharTok{/}
+    \FunctionTok{min}\NormalTok{(}\FunctionTok{tapply}\NormalTok{(yp, gp, sd)),}
+  \DecValTok{2}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 1.79
+\end{verbatim}
+
+\textbf{Interpretasi:} Rasio standar deviasi digunakan untuk melihat
+kesamaan penyebaran data antarkelompok. Berdasarkan hasil pada materi,
+rasio sebesar 1,79 menunjukkan bahwa perbedaan standar deviasi
+antarkelompok masih relatif wajar menurut pedoman praktis yang
+digunakan.
+
+\subsubsection{Tugas 4: Uji Lanjut Tukey
+HSD}\label{tugas-4-uji-lanjut-tukey-hsd}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{TukeyHSD}\NormalTok{(model\_pg)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = weight ~ group, data = PlantGrowth)
+
+$group
+            diff        lwr       upr     p adj
+trt1-ctrl -0.371 -1.0622161 0.3202161 0.3908711
+trt2-ctrl  0.494 -0.1972161 1.1852161 0.1979960
+trt2-trt1  0.865  0.1737839 1.5562161 0.0120064
+\end{verbatim}
+
+\textbf{Interpretasi:} Tukey HSD menunjukkan bahwa pasangan trt2-trt1
+memiliki perbedaan rata-rata yang signifikan dengan \emph{p adj} sekitar
+0,012. Sementara itu, pasangan trt1-ctrl dan trt2-ctrl tidak menunjukkan
+perbedaan signifikan karena nilai \emph{p adj} lebih besar dari 0,05.
+
+\subsubsection{Tugas 5: Kesimpulan}\label{tugas-5-kesimpulan}
+
+Berdasarkan hasil ANOVA, terdapat perbedaan rata-rata berat kering
+tanaman antarkelompok dengan F(2, 27) = 4,85 dan \emph{p-value} =
+0,0159. Hasil Tukey HSD menunjukkan bahwa perbedaan signifikan hanya
+ditemukan antara kelompok trt1 dan trt2, dengan rata-rata kelompok trt2
+lebih tinggi. Sementara itu, tidak ditemukan perbedaan signifikan antara
+kelompok kontrol dan masing-masing kelompok perlakuan. Dengan demikian,
+hasil ANOVA perlu dilengkapi dengan uji lanjut agar kesimpulan lebih
+jelas.
+
+\section{\texorpdfstring{Tugas 6 (Tantangan): \texttt{InsectSprays} dan
+Pelanggaran
+Asumsi}{Tugas 6 (Tantangan): InsectSprays dan Pelanggaran Asumsi}}\label{tugas-6-tantangan-insectsprays-dan-pelanggaran-asumsi}
+
+Dataset \texttt{InsectSprays} berisi jumlah serangga setelah penggunaan
+enam jenis insektisida.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{sd\_is }\OtherTok{\textless{}{-}} \FunctionTok{tapply}\NormalTok{(}
+\NormalTok{  InsectSprays}\SpecialCharTok{$}\NormalTok{count,}
+\NormalTok{  InsectSprays}\SpecialCharTok{$}\NormalTok{spray,}
+\NormalTok{  sd}
+\NormalTok{)}
+
+\FunctionTok{round}\NormalTok{(}
+  \FunctionTok{c}\NormalTok{(}\AttributeTok{Rasio\_SD =} \FunctionTok{max}\NormalTok{(sd\_is) }\SpecialCharTok{/} \FunctionTok{min}\NormalTok{(sd\_is)),}
+  \DecValTok{2}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Rasio_SD 
+    3.59 
+\end{verbatim}
+
+\textbf{Interpretasi:} Rasio standar deviasi digunakan untuk melihat
+kesamaan varians antarkelompok. Berdasarkan hasil pada materi, rasio
+sebesar 3,59 menunjukkan perbedaan penyebaran yang cukup besar sehingga
+asumsi kesamaan varians pada ANOVA klasik perlu diperhatikan.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+
+\FunctionTok{boxplot}\NormalTok{(}
+\NormalTok{  count }\SpecialCharTok{\textasciitilde{}}\NormalTok{ spray,}
+  \AttributeTok{data =}\NormalTok{ InsectSprays,}
+  \AttributeTok{col =} \StringTok{"\#c6dbef"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"Skala asli"}
+\NormalTok{)}
+
+\FunctionTok{boxplot}\NormalTok{(}
+  \FunctionTok{sqrt}\NormalTok{(count) }\SpecialCharTok{\textasciitilde{}}\NormalTok{ spray,}
+  \AttributeTok{data =}\NormalTok{ InsectSprays,}
+  \AttributeTok{col =} \StringTok{"\#a1d99b"}\NormalTok{,}
+  \AttributeTok{main =} \StringTok{"Akar kuadrat"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{chapters/bab-4_files/figure-pdf/unnamed-chunk-42-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Interpretasi:} Grafik skala asli menunjukkan penyebaran jumlah
+serangga yang berbeda antarkelompok. Setelah transformasi akar kuadrat,
+penyebaran data menjadi lebih seimbang. Transformasi ini dapat membantu
+menstabilkan varians pada data hitungan.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{round}\NormalTok{(}
+  \FunctionTok{c}\NormalTok{(}
+    \AttributeTok{Rasio\_SD\_akar =}
+      \FunctionTok{max}\NormalTok{(}
+        \FunctionTok{tapply}\NormalTok{(}
+          \FunctionTok{sqrt}\NormalTok{(InsectSprays}\SpecialCharTok{$}\NormalTok{count),}
+\NormalTok{          InsectSprays}\SpecialCharTok{$}\NormalTok{spray,}
+\NormalTok{          sd}
+\NormalTok{        )}
+\NormalTok{      ) }\SpecialCharTok{/}
+      \FunctionTok{min}\NormalTok{(}
+        \FunctionTok{tapply}\NormalTok{(}
+          \FunctionTok{sqrt}\NormalTok{(InsectSprays}\SpecialCharTok{$}\NormalTok{count),}
+\NormalTok{          InsectSprays}\SpecialCharTok{$}\NormalTok{spray,}
+\NormalTok{          sd}
+\NormalTok{        )}
+\NormalTok{      )}
+\NormalTok{  ),}
+  \DecValTok{2}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Rasio_SD_akar 
+         1.54 
+\end{verbatim}
+
+\textbf{Interpretasi:} Setelah transformasi akar kuadrat, rasio standar
+deviasi pada materi turun menjadi 1,54. Hal ini menunjukkan bahwa
+penyebaran data antarkelompok menjadi lebih seimbang dibandingkan skala
+asli.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{oneway.test}\NormalTok{(}
+\NormalTok{  count }\SpecialCharTok{\textasciitilde{}}\NormalTok{ spray,}
+  \AttributeTok{data =}\NormalTok{ InsectSprays}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    One-way analysis of means (not assuming equal variances)
+
+data:  count and spray
+F = 36.065, num df = 5.000, denom df = 30.043, p-value = 7.999e-12
+\end{verbatim}
+
+\textbf{Interpretasi:} Welch ANOVA menghasilkan \emph{p-value} yang
+sangat kecil, yaitu sekitar 7,999 × 10⁻¹² pada materi. Karena lebih
+kecil dari 0,05, terdapat perbedaan rata-rata jumlah serangga yang
+signifikan di antara jenis insektisida.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(}
+  \FunctionTok{aov}\NormalTok{(}
+    \FunctionTok{sqrt}\NormalTok{(count) }\SpecialCharTok{\textasciitilde{}}\NormalTok{ spray,}
+    \AttributeTok{data =}\NormalTok{ InsectSprays}
+\NormalTok{  )}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            Df Sum Sq Mean Sq F value Pr(>F)    
+spray        5  88.44  17.688    44.8 <2e-16 ***
+Residuals   66  26.06   0.395                   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\textbf{Interpretasi:} ANOVA pada data yang telah ditransformasi
+menghasilkan nilai F sekitar 44,8 dengan \emph{p-value} lebih kecil dari
+0,001. Hasil tersebut menunjukkan bahwa perbedaan jumlah serangga
+antarkelompok tetap signifikan setelah transformasi akar kuadrat.
+
+\subsection{Latihan Tambahan
+(Self-Check)}\label{latihan-tambahan-self-check-2}
+
+\subsubsection{Soal A: Melengkapi Tabel
+ANOVA}\label{soal-a-melengkapi-tabel-anova}
+
+Diketahui (k = 4), (N = 40), SSB = 360, dan SST = 1.260.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{SSB\_A }\OtherTok{\textless{}{-}} \DecValTok{360}
+\NormalTok{SST\_A }\OtherTok{\textless{}{-}} \DecValTok{1260}
+\NormalTok{k\_A }\OtherTok{\textless{}{-}} \DecValTok{4}
+\NormalTok{N\_A }\OtherTok{\textless{}{-}} \DecValTok{40}
+
+\NormalTok{SSW\_A }\OtherTok{\textless{}{-}}\NormalTok{ SST\_A }\SpecialCharTok{{-}}\NormalTok{ SSB\_A}
+
+\NormalTok{dfB\_A }\OtherTok{\textless{}{-}}\NormalTok{ k\_A }\SpecialCharTok{{-}} \DecValTok{1}
+\NormalTok{dfW\_A }\OtherTok{\textless{}{-}}\NormalTok{ N\_A }\SpecialCharTok{{-}}\NormalTok{ k\_A}
+\NormalTok{dfT\_A }\OtherTok{\textless{}{-}}\NormalTok{ N\_A }\SpecialCharTok{{-}} \DecValTok{1}
+
+\NormalTok{MSB\_A }\OtherTok{\textless{}{-}}\NormalTok{ SSB\_A }\SpecialCharTok{/}\NormalTok{ dfB\_A}
+\NormalTok{MSW\_A }\OtherTok{\textless{}{-}}\NormalTok{ SSW\_A }\SpecialCharTok{/}\NormalTok{ dfW\_A}
+
+\NormalTok{F\_A }\OtherTok{\textless{}{-}}\NormalTok{ MSB\_A }\SpecialCharTok{/}\NormalTok{ MSW\_A}
+\NormalTok{p\_A }\OtherTok{\textless{}{-}} \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pf}\NormalTok{(F\_A, dfB\_A, dfW\_A)}
+\NormalTok{F\_kritis\_A }\OtherTok{\textless{}{-}} \FunctionTok{qf}\NormalTok{(}\FloatTok{0.95}\NormalTok{, dfB\_A, dfW\_A)}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{SSW =}\NormalTok{ SSW\_A,}
+  \AttributeTok{dfB =}\NormalTok{ dfB\_A,}
+  \AttributeTok{dfW =}\NormalTok{ dfW\_A,}
+  \AttributeTok{dfT =}\NormalTok{ dfT\_A,}
+  \AttributeTok{MSB =}\NormalTok{ MSB\_A,}
+  \AttributeTok{MSW =}\NormalTok{ MSW\_A,}
+  \AttributeTok{F =}\NormalTok{ F\_A,}
+  \AttributeTok{p\_value =}\NormalTok{ p\_A,}
+  \AttributeTok{F\_kritis =}\NormalTok{ F\_kritis\_A,}
+  \AttributeTok{eta\_kuadrat =}\NormalTok{ SSB\_A }\SpecialCharTok{/}\NormalTok{ SST\_A}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+         SSW          dfB          dfW          dfT          MSB          MSW 
+9.000000e+02 3.000000e+00 3.600000e+01 3.900000e+01 1.200000e+02 2.500000e+01 
+           F      p_value     F_kritis  eta_kuadrat 
+4.800000e+00 6.499298e-03 2.866266e+00 2.857143e-01 
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai SSW diperoleh dari SST dikurangi SSB.
+Selanjutnya, derajat bebas digunakan untuk menghitung MSB dan MSW.
+Berdasarkan hasil perhitungan, F hitung sebesar 4,8 lebih besar daripada
+F kritis sekitar 2,87 dan \emph{p-value} sekitar 0,0065. Dengan
+demikian, (H\_0) ditolak pada taraf signifikansi 5\%.
+
+\subsubsection{Soal B: Penulisan Hipotesis
+Alternatif}\label{soal-b-penulisan-hipotesis-alternatif}
+
+Hipotesis alternatif ANOVA tidak boleh ditulis sebagai (\mu\_1
+\ne \mu\_2 \ne \mu\_3), karena bentuk tersebut menyiratkan bahwa seluruh
+rata-rata berbeda satu sama lain. Hipotesis alternatif yang benar adalah
+\textbf{setidaknya terdapat satu rata-rata kelompok yang berbeda}.
+
+\subsubsection{Soal C: Uji Kesamaan Dua
+Varians}\label{soal-c-uji-kesamaan-dua-varians}
+
+Diketahui (n\_1 = 13), (s\_1 = 8,2), (n\_2 = 16), dan (s\_2 = 4,9).
+Pengujian dilakukan dua arah dengan taraf signifikansi 5\%.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{F\_C }\OtherTok{\textless{}{-}} \FloatTok{8.2}\SpecialCharTok{\^{}}\DecValTok{2} \SpecialCharTok{/} \FloatTok{4.9}\SpecialCharTok{\^{}}\DecValTok{2}
+
+\NormalTok{df1\_C }\OtherTok{\textless{}{-}} \DecValTok{13} \SpecialCharTok{{-}} \DecValTok{1}
+\NormalTok{df2\_C }\OtherTok{\textless{}{-}} \DecValTok{16} \SpecialCharTok{{-}} \DecValTok{1}
+
+\NormalTok{F\_kritis\_C }\OtherTok{\textless{}{-}} \FunctionTok{qf}\NormalTok{(}\FloatTok{0.975}\NormalTok{, df1\_C, df2\_C)}
+
+\NormalTok{p\_C }\OtherTok{\textless{}{-}} \DecValTok{2} \SpecialCharTok{*}\NormalTok{ (}
+  \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{pf}\NormalTok{(F\_C, df1\_C, df2\_C)}
+\NormalTok{)}
+
+\FunctionTok{c}\NormalTok{(}
+  \AttributeTok{F =}\NormalTok{ F\_C,}
+  \AttributeTok{df1 =}\NormalTok{ df1\_C,}
+  \AttributeTok{df2 =}\NormalTok{ df2\_C,}
+  \AttributeTok{F\_kritis\_atas =}\NormalTok{ F\_kritis\_C,}
+  \AttributeTok{p\_value =}\NormalTok{ p\_C}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            F           df1           df2 F_kritis_atas       p_value 
+   2.80049979   12.00000000   15.00000000    2.96328240    0.06267292 
+\end{verbatim}
+
+\textbf{Interpretasi:} Nilai F hitung sekitar 2,80 dan \emph{p-value}
+sekitar 0,063. Karena \emph{p-value} lebih besar dari 0,05, maka (H\_0)
+gagal ditolak. Artinya, belum terdapat bukti yang cukup untuk menyatakan
+bahwa kedua varians berbeda secara signifikan.
+
+\subsubsection{Soal D: Kritik terhadap Uji Lanjut Tanpa Dasar
+ANOVA}\label{soal-d-kritik-terhadap-uji-lanjut-tanpa-dasar-anova}
+
+Jika ANOVA menghasilkan \emph{p-value} 0,21, maka hasil tersebut tidak
+signifikan pada taraf 5\%. Melakukan banyak uji t tanpa koreksi setelah
+hasil ANOVA tidak signifikan dapat meningkatkan peluang kesalahan Tipe
+I. Melaporkan satu pasangan dengan \emph{p-value} 0,03 sebagai temuan
+penting tanpa mempertimbangkan koreksi pengujian merupakan praktik yang
+tidak tepat dan dapat mengarah pada \emph{p-hacking}.
+
+\section{Kesalahan Umum dalam Uji F dan
+ANOVA}\label{kesalahan-umum-dalam-uji-f-dan-anova}
+
+Beberapa kesalahan yang perlu dihindari dalam melakukan analisis:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Melakukan banyak uji t tanpa koreksi sebagai pengganti ANOVA.
+\item
+  Mengartikan ANOVA signifikan sebagai seluruh rata-rata kelompok
+  berbeda.
+\item
+  Tidak melakukan uji lanjut ketika diperlukan untuk mengetahui pasangan
+  yang berbeda.
+\item
+  Melakukan uji lanjut tanpa dasar yang memadai ketika ANOVA tidak
+  signifikan.
+\item
+  Menggunakan uji F dua varians sebagai satu-satunya dasar memilih uji t
+  pooled atau Welch.
+\item
+  Mengabaikan asumsi kesamaan varians, terutama pada data hitungan atau
+  data menceng.
+\item
+  Memeriksa normalitas data mentah gabungan, bukan residual pada model.
+\item
+  Hanya melaporkan \emph{p-value} tanpa statistik F, derajat bebas,
+  besar efek, dan informasi selisih rata-rata.
+\item
+  Menganggap hasil ANOVA pada data observasional sebagai bukti
+  sebab-akibat tanpa mempertimbangkan faktor pengganggu.
+\item
+  Salah menuliskan derajat bebas. Statistik F ANOVA dilaporkan
+  menggunakan dua derajat bebas, yaitu (F(k-1, N-k)).
+\end{enumerate}
+
+\textbf{Interpretasi:} Kesalahan tersebut dapat menyebabkan hasil
+analisis dan kesimpulan menjadi kurang tepat. Oleh karena itu, pemilihan
+metode pengujian, pemeriksaan asumsi, dan pelaporan hasil perlu
+dilakukan secara berurutan dan sesuai tujuan analisis.
+
+\section{Cheat Sheet: Fungsi R yang
+Digunakan}\label{cheat-sheet-fungsi-r-yang-digunakan-3}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Fungsi R
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kegunaan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{var.test(x,\ y)} & Uji F kesamaan dua varians \\
+\texttt{df()}, \texttt{pf()}, \texttt{qf()} & Kepadatan, peluang, dan
+nilai kritis distribusi F \\
+\texttt{aov(y\ \textasciitilde{}\ g,\ data)} & Melakukan One-Way
+ANOVA \\
+\texttt{summary(model)} & Menampilkan tabel ANOVA \\
+\texttt{residuals(model)} & Mengambil nilai residual \\
+\texttt{fitted(model)} & Mengambil nilai hasil estimasi model \\
+\texttt{qqnorm()}, \texttt{qqline()} & Memeriksa normalitas residual \\
+\texttt{bartlett.test(y\ \textasciitilde{}\ g)} & Menguji kesamaan
+varians beberapa kelompok \\
+\texttt{oneway.test(y\ \textasciitilde{}\ g)} & Melakukan Welch ANOVA
+secara default \\
+\texttt{TukeyHSD(model)} & Melakukan uji lanjut Tukey HSD \\
+\texttt{pairwise.t.test()} & Membandingkan semua pasangan kelompok
+dengan uji t \\
+\texttt{reorder(g,\ y,\ FUN\ =\ median)} & Mengurutkan level faktor
+berdasarkan median \\
+\texttt{droplevels(df)} & Menghapus level faktor yang tidak terpakai \\
+\texttt{choose(k,\ 2)} & Menghitung jumlah pasangan dari k kelompok \\
+\end{longtable}
+}
+
+\textbf{Interpretasi:} Fungsi-fungsi tersebut membantu menjalankan
+analisis mulai dari pemeriksaan varians, perhitungan ANOVA, pemeriksaan
+asumsi, hingga uji lanjut. Penggunaan fungsi yang tepat membuat proses
+analisis lebih sistematis dan mudah direproduksi.
+
+\section{Glosarium Istilah}\label{glosarium-istilah-3}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Istilah
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definisi
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Distribusi F & Distribusi rasio dua varians yang bernilai positif dan
+menceng ke kanan \\
+Uji F Dua Varians & Pengujian kesamaan dua varians populasi \\
+ANOVA & Analisis varians untuk menguji kesamaan beberapa rata-rata \\
+Faktor & Variabel kategorik yang digunakan untuk membentuk kelompok \\
+Taraf & Kategori atau tingkat pada suatu faktor \\
+Grand Mean & Rata-rata seluruh observasi \\
+SST & Jumlah kuadrat total \\
+SSB & Jumlah kuadrat antarkelompok \\
+SSW (SSE) & Jumlah kuadrat dalam kelompok atau residual \\
+Mean Square (MS) & Jumlah kuadrat dibagi derajat bebas \\
+Statistik F ANOVA & Rasio MSB terhadap MSW \\
+Residual & Selisih observasi dengan rata-rata kelompoknya \\
+Welch ANOVA & ANOVA yang tidak mengasumsikan kesamaan varians \\
+Eta Squared ((\eta\^{}2)) & Proporsi variasi total yang dijelaskan oleh
+faktor \\
+Post-hoc & Uji lanjut setelah ANOVA \\
+Tukey HSD & Uji lanjut untuk membandingkan seluruh pasangan kelompok \\
+Familywise Error Rate & Peluang minimal satu kesalahan Tipe I dalam
+sekumpulan pengujian \\
+\end{longtable}
+}
+
+\textbf{Interpretasi:} Glosarium membantu memahami istilah penting yang
+digunakan dalam Uji F dan One-Way ANOVA. Pemahaman istilah tersebut
+diperlukan agar proses analisis dan penafsiran hasil dapat dilakukan
+dengan benar.
+
+\section{Rangkuman dan Kesimpulan}\label{rangkuman-dan-kesimpulan-3}
+
+Berdasarkan keseluruhan praktikum, dapat disimpulkan bahwa:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Penggunaan banyak uji t tanpa koreksi dapat meningkatkan peluang
+  kesalahan Tipe I. ANOVA menyediakan satu pengujian untuk membandingkan
+  beberapa rata-rata kelompok.
+\item
+  Distribusi F digunakan dalam pengujian rasio varians dan menjadi dasar
+  statistik pada ANOVA.
+\item
+  One-Way ANOVA membandingkan variasi antarkelompok dengan variasi dalam
+  kelompok melalui statistik F.
+\item
+  Variasi total dapat diuraikan menjadi SST = SSB + SSW.
+\item
+  Asumsi utama ANOVA meliputi independensi observasi, normalitas
+  residual, dan kesamaan varians.
+\item
+  Welch ANOVA dapat digunakan sebagai alternatif ketika asumsi kesamaan
+  varians tidak terpenuhi.
+\item
+  Eta squared digunakan untuk mengukur besar efek, sedangkan Tukey HSD
+  digunakan untuk mengetahui pasangan kelompok yang berbeda secara
+  signifikan.
+\end{enumerate}
+
+\textbf{Kesimpulan akhir:} Uji F dan One-Way ANOVA merupakan metode
+statistik yang berguna untuk menganalisis perbedaan varians dan
+rata-rata beberapa kelompok. Dalam penerapannya, analisis tidak cukup
+hanya melihat nilai \emph{p-value}, tetapi juga perlu memperhatikan
+asumsi, besar efek, dan hasil uji lanjut agar kesimpulan yang diperoleh
+lebih lengkap dan dapat dipertanggungjawabkan.
+
+\section{Referensi Pendukung}\label{referensi-pendukung-3}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Modul/slide perkuliahan \emph{Introduction to Statistics (SDT-1102)}
+  -- Pertemuan 12: Uji F dan One-Way ANOVA.
+\item
+  Montgomery, D. C. \emph{Design and Analysis of Experiments}. Wiley.
+\item
+  Dokumentasi resmi R: \texttt{?aov}, \texttt{?var.test},
+  \texttt{?oneway.test}, \texttt{?TukeyHSD}, \texttt{?chickwts},
+  \texttt{?PlantGrowth}, dan \texttt{?InsectSprays}.
+\end{enumerate}
+
+\textbf{Catatan:} Praktikum ini menggunakan dataset bawaan R dan fungsi
+dasar R. Hasil numerik yang dituliskan dalam interpretasi merujuk pada
+keluaran yang tercantum dalam modul praktikum. Jalankan seluruh kode
+untuk menghasilkan kembali output pada RStudio.
 
 \bookmarksetup{startatroot}
 
